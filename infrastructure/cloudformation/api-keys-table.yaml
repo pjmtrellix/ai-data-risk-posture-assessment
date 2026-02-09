@@ -1,0 +1,65 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'DynamoDB API Keys Table for CTI Assessment Application (Admin Authentication)'
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: 'prod'
+    Description: 'Environment name (dev, staging, prod)'
+
+Resources:
+  APIKeysTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 'cti-api-keys-${EnvironmentName}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: apiKeyHash
+          AttributeType: S
+        - AttributeName: keyName
+          AttributeType: S
+      KeySchema:
+        - AttributeName: apiKeyHash
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        # Index for querying by key name (useful for admin UI)
+        - IndexName: KeyNameIndex
+          KeySchema:
+            - AttributeName: keyName
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: cti-assessment
+        - Key: Purpose
+          Value: api-key-management
+        - Key: Security
+          Value: 'high'
+
+Outputs:
+  TableName:
+    Description: 'API Keys DynamoDB Table Name'
+    Value: !Ref APIKeysTable
+    Export:
+      Name: !Sub '${AWS::StackName}-TableName'
+
+  TableArn:
+    Description: 'API Keys DynamoDB Table ARN'
+    Value: !GetAtt APIKeysTable.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-TableArn'
+
+  KeyNameIndexName:
+    Description: 'GSI for querying by key name'
+    Value: 'KeyNameIndex'
+    Export:
+      Name: !Sub '${AWS::StackName}-KeyNameIndex'

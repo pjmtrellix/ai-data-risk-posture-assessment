@@ -1,0 +1,38 @@
+[
+  {
+    "ParameterKey": "EnvironmentName",
+    "ParameterValue": "prod"
+  },
+  {
+    "ParameterKey": "VpcId",
+    "ParameterValue": "vpc-0db0c35f69334c8ff"
+  },
+  {
+    "ParameterKey": "PrivateSubnet1Id",
+    "ParameterValue": "subnet-01dade673474a4ecb"
+  },
+  {
+    "ParameterKey": "PrivateSubnet2Id",
+    "ParameterValue": "subnet-0e1a83951946f6a5f"
+  },
+  {
+    "ParameterKey": "ContainerImage",
+    "ParameterValue": "484336989834.dkr.ecr.us-west-2.amazonaws.com/cti-assessment:20260114140607"
+  },
+  {
+    "ParameterKey": "ContainerCpu",
+    "ParameterValue": "512"
+  },
+  {
+    "ParameterKey": "ContainerMemory",
+    "ParameterValue": "1024"
+  },
+  {
+    "ParameterKey": "DesiredCount",
+    "ParameterValue": "2"
+  },
+  {
+    "ParameterKey": "DynamoDBTableName",
+    "ParameterValue": "cti-assessments-prod"
+  }
+]

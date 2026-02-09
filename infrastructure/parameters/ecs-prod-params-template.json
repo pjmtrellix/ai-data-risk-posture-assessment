@@ -1,0 +1,62 @@
+[
+  {
+    "ParameterKey": "EnvironmentName",
+    "ParameterValue": "prod"
+  },
+  {
+    "ParameterKey": "VpcId",
+    "ParameterValue": "vpc-XXXXX"
+  },
+  {
+    "ParameterKey": "PrivateSubnet1Id",
+    "ParameterValue": "subnet-XXXXX"
+  },
+  {
+    "ParameterKey": "PrivateSubnet2Id",
+    "ParameterValue": "subnet-YYYYY"
+  },
+  {
+    "ParameterKey": "ECSSecurityGroupId",
+    "ParameterValue": "sg-XXXXX"
+  },
+  {
+    "ParameterKey": "LoadBalancerArn",
+    "ParameterValue": "arn:aws:elasticloadbalancing:us-west-2:484336989834:loadbalancer/app/XXXXX/XXXXX"
+  },
+  {
+    "ParameterKey": "LoadBalancerListenerArn",
+    "ParameterValue": "arn:aws:elasticloadbalancing:us-west-2:484336989834:listener/app/XXXXX/XXXXX/XXXXX"
+  },
+  {
+    "ParameterKey": "ECSClusterName",
+    "ParameterValue": "dlp-scanner-2-production-cluster"
+  },
+  {
+    "ParameterKey": "ContainerImage",
+    "ParameterValue": "484336989834.dkr.ecr.us-west-2.amazonaws.com/cti-assessment:latest"
+  },
+  {
+    "ParameterKey": "ContainerPort",
+    "ParameterValue": "3000"
+  },
+  {
+    "ParameterKey": "ContainerCpu",
+    "ParameterValue": "512"
+  },
+  {
+    "ParameterKey": "ContainerMemory",
+    "ParameterValue": "1024"
+  },
+  {
+    "ParameterKey": "DesiredCount",
+    "ParameterValue": "2"
+  },
+  {
+    "ParameterKey": "DynamoDBTableName",
+    "ParameterValue": "cti-assessments-prod"
+  },
+  {
+    "ParameterKey": "AllowedOrigin",
+    "ParameterValue": "https://your-alb-dns-name.us-west-2.elb.amazonaws.com"
+  }
+]

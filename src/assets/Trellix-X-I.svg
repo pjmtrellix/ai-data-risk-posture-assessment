@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 432.56 436.47">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#linear-gradient);
+      }
+
+      .cls-2 {
+        fill: #fff;
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="172.44" y1="328.39" x2="432.56" y2="328.39" gradientTransform="translate(0 436) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".07" stop-color="#3600ff"/>
+      <stop offset=".12" stop-color="#2e17ff"/>
+      <stop offset=".25" stop-color="#1a54ff"/>
+      <stop offset=".36" stop-color="#0c7fff"/>
+      <stop offset=".45" stop-color="#039aff"/>
+      <stop offset=".5" stop-color="#00a5ff"/>
+      <stop offset="1" stop-color="#00d300"/>
+    </linearGradient>
+  </defs>
+  <!-- Generator: Adobe Illustrator 28.7.1, SVG Export Plug-In . SVG Version: 1.2.0 Build 142)  -->
+  <g>
+    <g id="c">
+      <g id="d">
+        <path class="cls-1" d="M264.41,215.22h-91.97L340.59,0h91.97l-168.15,215.22Z"/>
+      </g>
+      <g id="f">
+        <polygon class="cls-2" points="346.64 436.47 91.97 110.67 0 110.67 127.28 273.5 0 436.47 91.97 436.47 173.28 332.35 254.66 436.47 346.64 436.47"/>
+      </g>
+    </g>
+  </g>
+</svg>

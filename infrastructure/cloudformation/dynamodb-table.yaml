@@ -1,0 +1,74 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'DynamoDB Table for CTI Assessment Application'
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: 'prod'
+    Description: 'Environment name'
+
+Resources:
+  AssessmentTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 'cti-assessments-${EnvironmentName}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: assessmentId
+          AttributeType: S
+        - AttributeName: userEmail
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+        - AttributeName: industry
+          AttributeType: S
+      KeySchema:
+        - AttributeName: assessmentId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: UserEmailIndex
+          KeySchema:
+            - AttributeName: userEmail
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: IndustryIndex
+          KeySchema:
+            - AttributeName: industry
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes:
+              - overallPercentage
+              - domainScores
+              - region
+              - companySize
+              - userInfo
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: cti-assessment
+
+Outputs:
+  TableName:
+    Description: 'DynamoDB Table Name'
+    Value: !Ref AssessmentTable
+    Export:
+      Name: !Sub '${AWS::StackName}-TableName'
+
+  TableArn:
+    Description: 'DynamoDB Table ARN'
+    Value: !GetAtt AssessmentTable.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-TableArn'

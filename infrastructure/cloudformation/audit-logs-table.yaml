@@ -1,0 +1,93 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'DynamoDB Audit Logs Table for CTI Assessment Application (GDPR Compliance)'
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: 'prod'
+    Description: 'Environment name (dev, staging, prod)'
+
+Resources:
+  AuditLogsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 'cti-audit-logs-${EnvironmentName}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: logId
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+        - AttributeName: userEmail
+          AttributeType: S
+        - AttributeName: actionType
+          AttributeType: S
+      KeySchema:
+        - AttributeName: logId
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        # Index for querying logs by user email
+        - IndexName: UserEmailIndex
+          KeySchema:
+            - AttributeName: userEmail
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        # Index for querying logs by action type
+        - IndexName: ActionTypeIndex
+          KeySchema:
+            - AttributeName: actionType
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: cti-assessment
+        - Key: Purpose
+          Value: audit-logs
+        - Key: GDPRCompliance
+          Value: 'true'
+        - Key: DataRetention
+          Value: '7-years'
+
+Outputs:
+  TableName:
+    Description: 'Audit Logs DynamoDB Table Name'
+    Value: !Ref AuditLogsTable
+    Export:
+      Name: !Sub '${AWS::StackName}-TableName'
+
+  TableArn:
+    Description: 'Audit Logs DynamoDB Table ARN'
+    Value: !GetAtt AuditLogsTable.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-TableArn'
+
+  UserEmailIndexName:
+    Description: 'GSI for querying by user email'
+    Value: 'UserEmailIndex'
+    Export:
+      Name: !Sub '${AWS::StackName}-UserEmailIndex'
+
+  ActionTypeIndexName:
+    Description: 'GSI for querying by action type'
+    Value: 'ActionTypeIndex'
+    Export:
+      Name: !Sub '${AWS::StackName}-ActionTypeIndex'
