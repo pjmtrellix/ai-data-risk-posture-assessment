@@ -2,7 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-	variant?: 'primary' | 'secondary' | 'danger' | 'outline-primary';
+	variant?: 'primary' | 'secondary' | 'danger' | 'outline-red' | 'outline-primary';
 	size?: 'sm' | 'md' | 'lg';
 	loading?: boolean;
 	children: React.ReactNode;
@@ -17,6 +17,7 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
 		primary: 'bg-primary-600 hover:bg-primary-700 text-white focus:ring-primary-500',
 		secondary: 'bg-dark-600 hover:bg-gray-dark text-white border border-dark-600 focus:ring-dark-500',
 		danger: 'bg-threat-600 hover:bg-threat-700 text-white focus:ring-threat-500',
+        'outline-red': 'hover:bg-red-700 border border-red-700 border-2 text-red-700 hover:text-white focus:ring-red-500',
 		'outline-primary': 'bg-transparent hover:bg-primary-600 text-primary-600 hover:text-white border border-2 border-primary-600 focus:ring-primary-500',
 	};
 

@@ -6,11 +6,10 @@ import trellixFooterLogo from '../../assets/Trellix-X-I.svg';
 export const Footer: React.FC = () => {
 	return (
 		<motion.footer initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-gray-dark  mt-auto">
-            {/* //! CHange to brand gradient */}
-            <hr className='w-100 h-[7px] bg-primary-600' />
+            <hr className='w-100 h-[7px] bg-gradient-trellix' />
 			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
 				<div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-					<div>
+					<div className='w-8/12'>
 						<h3 className="text-[13px] font-semibold text-white mb-4 uppercase">CTI-CMM Assessment</h3>
 						<p className="text-gray-400 text-sm leading-relaxed">
 							A comprehensive tool for evaluating your organization's Cyber Threat Intelligence program maturity across five key domains.
@@ -59,7 +58,7 @@ export const Footer: React.FC = () => {
 				</div>
 
 				<div className="border-t border-white/50 mt-7 pt-8 text-center flex justify-between items-center">
-                    <img src={trellixFooterLogo} alt="Trellix Logo" className="h-8 mr-4" />
+                    <a href="https://www.trellix.com/" target='_blank'><img src={trellixFooterLogo} alt="Trellix Logo" className="h-8 mr-4" /></a>
 					<p className="text-gray-400 text-sm">Copyright © 2026 Musarubra US LLC</p>
                     <p></p>
 				</div>

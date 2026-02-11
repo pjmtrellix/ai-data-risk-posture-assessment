@@ -66,8 +66,8 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({ currentQuestionIndex, 
 					))}
 				</div>
 				<motion.div
-					className={`block absolute top-full mt-0.5 border-t-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-b-8 border-${color}-600`}
-					initial={{ left: `${100 / questionCount}%`, translateX: '-50%', width: 16 }}
+					className={`block absolute top-full mt-0.5 border-t-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-b-[12px] border-${color}-600`}
+					initial={{ left: `${100 / questionCount}%`, translateX: '-50%', width: 24 }}
 					animate={{ left: `${(100 * (currentQuestionIndex + 1)) / (questionCount)}%` }}
 					transition={{ duration: 0.5, ease: 'easeOut' }}
 				/>

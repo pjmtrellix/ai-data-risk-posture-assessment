@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -65,9 +65,29 @@ export const RegistrationPage: React.FC = () => {
 		register,
 		handleSubmit,
 		formState: { errors, isSubmitting },
+		setValue,
 	} = useForm<RegistrationForm>({
 		resolver: zodResolver(registrationSchema),
 	});
+
+	// Load user info from session storage on component mount
+	useEffect(() => {
+		const savedUserInfo = sessionStorage.getItem('userInfo');
+		if (savedUserInfo) {
+			try {
+				const userInfo: UserInfo = JSON.parse(savedUserInfo);
+				// Populate form fields with saved data
+				setValue('name', userInfo.name);
+				setValue('email', userInfo.email);
+				setValue('industry', userInfo.industry);
+				setValue('region', userInfo.region);
+				setValue('companySize', userInfo.companySize);
+				setValue('title', userInfo.title);
+			} catch (error) {
+				console.error('Failed to parse saved user info:', error);
+			}
+		}
+	}, [setValue]);
 
 	const onSubmit = async (data: RegistrationForm) => {
 		try {
@@ -177,17 +197,15 @@ export const RegistrationPage: React.FC = () => {
 
 						{/* Assessment Info */}
 						<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.3 }} className="mt-8 text-center">
-							<div className="inline-flex items-center space-x-4 text-sm text-gray-700">
-								<div className="flex items-center">
-									<div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+							<div className="inline-flex items-center space-x-4 text-sm text-gray-600">
+								<div className="pt-1 pb-[3px] px-3 border border-gray-600 rounded-md">
 									{assessmentType === 'quick' ? '11 Questions' : '230+ Questions'}
 								</div>
-								<div className="flex items-center">
-									<div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+								<div className="pt-1 pb-[3px] px-3 border border-gray-600 rounded-md">
 									{assessmentType === 'quick' ? '5-10 Minutes' : '45-60 Minutes'}
 								</div>
-								<div className="flex items-center">
-									<div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>5 Domains
+								<div className="pt-1 pb-[3px] px-3 border border-gray-600 rounded-md">
+									5 Domains
 								</div>
 							</div>
 						</motion.div>

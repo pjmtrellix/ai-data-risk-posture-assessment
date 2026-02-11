@@ -74,9 +74,6 @@ interface AssessmentState {
 	exportResults: (options: ExportOptions) => Promise<void>;
 	clearExportError: () => void;
 
-	// Historical data actions
-	loadHistoricalData: (email: string) => Promise<void>;
-
 	// Result navigation
 	goToNextResult: () => void;
 	goToPreviousResult: () => void;
@@ -510,11 +507,11 @@ export const useAssessmentStore = create<AssessmentState>((set, get) => ({
 				}
 
 				// Persist updated results
-				try {
-					localStorage.setItem('assessmentResults', JSON.stringify(updatedResults));
-				} catch (error) {
-					console.warn('Failed to save results to localStorage:', error);
-				}
+				// try {
+				// 	localStorage.setItem('assessmentResults', JSON.stringify(updatedResults));
+				// } catch (error) {
+				// 	console.warn('Failed to save results to localStorage:', error);
+				// }
 
 				return {
 					results: updatedResults,
@@ -560,70 +557,6 @@ export const useAssessmentStore = create<AssessmentState>((set, get) => ({
 
 	clearExportError: () => {
 		set({ exportError: null });
-	},
-
-	loadHistoricalData: async (email: string) => {
-		try {
-			// Try to fetch from API first
-			const response = await apiClient.listAssessments({ email, limit: 10 });
-
-			if (response.data && response.data.assessments && response.data.assessments.length > 0) {
-				const historicalData: HistoricalAssessment[] = (response.data.assessments as unknown as Record<string, unknown>[]).map((assessment: Record<string, unknown>) => ({
-					assessmentId: assessment.assessmentId as string,
-					timestamp: (assessment.timestamp as string) || new Date().toISOString(),
-					date: (assessment.timestamp as string) || new Date().toISOString(),
-					overallScore: assessment.overallPercentage as number,
-					overallPercentage: assessment.overallPercentage as number,
-					domainScores: (assessment.domainScores as DomainScore[]) || [],
-					assessmentType: (assessment.assessmentType as AssessmentType) || 'quick',
-				}));
-
-				set({ historicalData });
-
-				// Regenerate trend analysis with new historical data
-				const state = get();
-				const currentResult = state.results[state.currentResultIndex];
-				if (currentResult && historicalData.length > 1) {
-					const trendAnalysis = analyzeTrends(currentResult, historicalData);
-					set({ trendAnalysis });
-				}
-
-				// Also store locally as backup
-				localStorage.setItem(`historicalData_${email}`, JSON.stringify(historicalData));
-			} else {
-				// Fallback to local storage if API fails or returns no data
-				const storedHistory = localStorage.getItem(`historicalData_${email}`);
-				if (storedHistory) {
-					const historicalData = JSON.parse(storedHistory) as HistoricalAssessment[];
-					set({ historicalData });
-
-					// Regenerate trend analysis with new historical data
-					const state = get();
-					const currentResult = state.results[state.currentResultIndex];
-					if (currentResult && historicalData.length > 1) {
-						const trendAnalysis = analyzeTrends(currentResult, historicalData);
-						set({ trendAnalysis });
-					}
-				}
-			}
-		} catch (error) {
-			console.error('Failed to load historical data from API, falling back to local storage:', error);
-
-			// Fallback to local storage
-			const storedHistory = localStorage.getItem(`historicalData_${email}`);
-			if (storedHistory) {
-				const historicalData = JSON.parse(storedHistory) as HistoricalAssessment[];
-				set({ historicalData });
-
-				// Regenerate trend analysis with new historical data
-				const state = get();
-				const currentResult = state.results[state.currentResultIndex];
-				if (currentResult && historicalData.length > 1) {
-					const trendAnalysis = analyzeTrends(currentResult, historicalData);
-					set({ trendAnalysis });
-				}
-			}
-		}
 	},
 
 	// Result navigation methods

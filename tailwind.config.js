@@ -331,8 +331,6 @@ export default {
 				},
 			},
 			backgroundImage: {
-				'gradient-cyber': 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-				'gradient-electric': 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
                 'gradient-trellix': `linear-gradient(270deg in oklch, ${trellixColors['green']} 5%, ${trellixColors['light-blue']},  ${trellixColors['primary']} 95%)`,
 			},
 		},

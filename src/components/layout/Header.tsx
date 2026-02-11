@@ -26,9 +26,8 @@ export const Header: React.FC<HeaderProps> = ({ title = 'CTI-CMM Assessment', sh
 				<div className="flex items-center justify-between h-16">
 					<Link to="/" className="flex space-x-3 items-center hover:opacity-90 transition-opacity">
 						<img src={trellixLogo} alt="Trellix Logo" className="h-[26px] mr-3" />
-						<Icon iconName="ClipboardDataFill" className="h-9 w-9 text-primary-600" />
 						<div className="flex flex-col">
-							<h1 className="text-xl font-bold mb-0">{title}</h1>
+							<h1 className="text-lg font-bold mb-0">{title}</h1>
 							<p className="text-xs text-gray-800">Cyber Threat Intelligence Capability Maturity Model</p>
 						</div>
 					</Link>

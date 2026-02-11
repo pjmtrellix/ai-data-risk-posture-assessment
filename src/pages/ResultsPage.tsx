@@ -28,7 +28,6 @@ export const ResultsPage: React.FC = () => {
 		isSubmitted,
 		submitAssessment,
 		clearSubmissionError,
-		loadHistoricalData,
 		goToNextResult,
 		goToPreviousResult,
 		getResultCount,
@@ -46,16 +45,11 @@ export const ResultsPage: React.FC = () => {
 			return;
 		}
 
-		// Load historical data for trend analysis
-		if (userInfo.email) {
-			loadHistoricalData(userInfo.email);
-		}
-
 		// Show advanced analytics for full assessments by default
 		if (result.assessmentType === 'full') {
 			setShowAdvancedAnalytics(true);
 		}
-	}, [result, userInfo, navigate, loadHistoricalData]);
+	}, [result, userInfo, navigate]);
 
 	if (!result || !userInfo) {
 		return (
@@ -138,35 +132,39 @@ export const ResultsPage: React.FC = () => {
 		<Layout title="Assessment Results" showNavigation={true} showFooter={true}>
 			<div className="flex-1 overflow-y-auto">
 				{/* Header Section */}
-				<section className="bg-gray-200 py-8 px-4 sm:px-6 lg:px-8 flex items-center gap-4">
-					<button onClick={() => navigate('/')} className="mr-4">
-						<Icon iconName="ChevronLeft" className="h-12 w-12 text-blue-700 mr-4" />
+				<section className="bg-gray-200 py-24 px-4 sm:px-6 lg:px-8 flex items-center gap-4">
+					<button
+						onClick={goToPreviousResult}
+						disabled={currentResultIndex === 0}
+						className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors">
+						<Icon iconName="ChevronLeft" className="h-8 w-8 text-blue-700" />
 					</button>
 					<div className="max-w-6xl mx-auto flex-1">
 						<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-							<div className="flex items-center justify-center mb-4">
-								<div className="flex-1">
-									<h1 className="text-3xl font-bold flex gap-3 items-center justify-center">
-										Your CTI Maturity Assessment Results
+							<div className="flex flex-col items-center justify-center mb-4 gap-4">
+								<h1 className="text-4xl md:text-6xl">Your Maturity Assessment Results</h1>
+								<div className="flex flex-col items-center gap-4">
+									<div className="flex gap-4 items-center rounded-full bg-white pe-4">
 										{result.assessmentType === 'quick' ? (
-											<div className="text-2xl flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
+											<div className="text-xl font-semibold flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
 												<Icon iconName="Speedometer2" className="h-8 w-8" />
 												<span>
 													<i>Quick</i>
 												</span>
 											</div>
 										) : (
-											<div className="text-2xl flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
+											<div className="text-xl font-semibold flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
 												<Icon iconName="Check2Circle" className="h-8 w-8" />
 												<span>
 													<i>Full</i>
 												</span>
 											</div>
 										)}
-									</h1>
-									<p className="text-gray-700 mt-2">Completed on {new Date(result.timestamp).toLocaleDateString()}</p>
+										<span className="text-xl font-semibold">Completed on {new Date(result.timestamp).toLocaleDateString()}</span>
+									</div>
+
 									{getResultCount() > 1 && (
-										<p className="text-gray-600 text-sm mt-1">
+										<p className="text-gray-700 leading-tight">
 											Assessment {currentResultIndex + 1} of {getResultCount()}
 										</p>
 									)}
@@ -174,40 +172,18 @@ export const ResultsPage: React.FC = () => {
 							</div>
 
 							{/* Overall Score */}
-							<div className="inline-flex items-center px-6 py-3 bg-gray-900 border border-gray-700 rounded-lg">
-								<Icon iconName="GraphUpArrow" className={`w-10 h-10 mr-3 text-${overallMaturity.color}-500`} />
-								<div className="text-left">
-									<div className="text-sm text-gray-200 font-semibold">Overall Maturity</div>
-									<div className={`text-xl font-bold text-${overallMaturity.color}-500 flex items-center`}>
-										<Icon iconName={overallMaturity.icon} className="w-5 h-5 mr-2 inline" />
-										<span>
-											{result.overallPercentage}% {overallMaturity.level}
-										</span>
-									</div>
-								</div>
-							</div>
 						</motion.div>
 					</div>
-
-					{/* Navigation Arrows */}
-					<div className="flex gap-2">
-						<button
-							onClick={goToPreviousResult}
-							disabled={currentResultIndex === 0}
-							className="p-2 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors">
-							<Icon iconName="ChevronLeft" className="h-8 w-8 text-blue-700" />
-						</button>
-						<button
-							onClick={goToNextResult}
-							disabled={currentResultIndex === getResultCount() - 1}
-							className="p-2 hover:bg-gray-300 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors">
-							<Icon iconName="ChevronRight" className="h-8 w-8 text-blue-700" />
-						</button>
-					</div>
+					<button
+						onClick={goToNextResult}
+						disabled={currentResultIndex === getResultCount() - 1}
+						className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors">
+						<Icon iconName="ChevronRight" className="h-8 w-8 text-blue-700" />
+					</button>
 				</section>
 
 				{/* Submission Status */}
-				<section className="px-4 sm:px-6 lg:px-8 -mt-4 mb-8">
+				<section className="px-4 sm:px-6 lg:px-8 -mt-12 -mb-12">
 					<div className="max-w-6xl mx-auto">
 						<motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }}>
 							{isSubmitting && (
@@ -234,11 +210,11 @@ export const ResultsPage: React.FC = () => {
 								<Card className="p-4 bg-red-100 border-red-600">
 									<div className="flex items-center justify-between">
 										<div className="flex items-center">
-											<Icon iconName="XOctagonFill" className="h-5 w-5 text-red-700 mr-3" />
+											<Icon iconName="XOctagonFill" className="h-10 w-10 text-red-700 mr-4" />
 											<div>
 												<div className="text-red-700 font-semibold">Submission Failed</div>
-												<div className="text-red-700 text-sm mt-1">{submitError}</div>
-												<div className="text-red-700 text-sm mt-1">Your results are saved locally and you can try again.</div>
+												<div className="text-red-700 text-sm">{submitError}</div>
+												<div className="text-red-700 text-sm">Your results are saved locally and you can try again.</div>
 											</div>
 										</div>
 										<Button
@@ -261,8 +237,20 @@ export const ResultsPage: React.FC = () => {
 						<div className="grid lg:grid-cols-2 gap-8">
 							{/* Radar Chart */}
 							<motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
-								<Card className="p-6 h-full flex flex-col">
-									<h2 className="text-xl font-bold  mb-4">Domain Maturity Overview</h2>
+								<Card className="p-6 h-full flex flex-col gap-5">
+									<h2 className="text-xl font-bold m-0">Domain Maturity Overview</h2>
+                                    <div className="flex items-center px-6 py-3 bg-gray-100 border border-gray-500 rounded-lg">
+										<Icon iconName="GraphUpArrow" className={`w-10 h-10 mr-3 text-${overallMaturity.color}-700`} />
+										<div className="text-left">
+											<div className="text-sm text-gray-700 font-semibold">Overall Maturity</div>
+											<div className={`text-xl font-bold text-${overallMaturity.color}-700 flex items-center`}>
+												<Icon iconName={overallMaturity.icon} className="w-5 h-5 mr-2 inline" />
+												<span>
+													{result.overallPercentage}% {overallMaturity.level}
+												</span>
+											</div>
+										</div>
+									</div>
 									<div className="grow w-full" id="polarChartContainer">
 										<ResponsiveContainer width="100%" height="100%">
 											<RadarChart data={radarData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
@@ -288,7 +276,7 @@ export const ResultsPage: React.FC = () => {
 											</RadarChart>
 										</ResponsiveContainer>
 									</div>
-									<p className="text-gray-700 text-sm mt-4">
+									<p className="text-gray-700 text-sm m-0">
 										This radar chart visualizes your organization's maturity across all five CTI domains. Higher values indicate greater capability maturity.
 									</p>
 								</Card>
@@ -296,10 +284,8 @@ export const ResultsPage: React.FC = () => {
 
 							{/* Domain Breakdown */}
 							<motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.4 }}>
-								<Card className="p-6 h-full">
-									<h2 className="text-xl font-bold  mb-4">Detailed Domain Analysis</h2>
-
-									<div className="space-y-4">
+								<Card className="p-6 h-full flex flex-col gap-5">
+									<h2 className="text-xl font-bold m-0">Detailed Domain Analysis</h2>
 										{result.domainScores.map(score => {
 											const domain = domainInfo[score.domain];
 											const maturity = getMaturityLevel(score.percentage);
@@ -311,7 +297,7 @@ export const ResultsPage: React.FC = () => {
 															<span className={`text-xl icon-recolor-${domain.color}`}>{domain.icon}</span>
 															<div>
 																<div className={`font-bold text-${domain.color}-600 leading-none text-lg`}>{domain.name}</div>
-																<div className="text-[13px] text-gray-700 font-semibold">{domain.fullName}</div>
+																<div className="text-[13px] font-semibold">{domain.fullName}</div>
 															</div>
 														</div>
 														<div className="text-right">
@@ -333,13 +319,12 @@ export const ResultsPage: React.FC = () => {
 														<Icon iconName={maturity.icon} className={`h-5 w-5 mr-2 text-${maturity.color}-700`} />
 														<div className={`text-md font-bold text-${maturity.color}-700`}>{score.percentage}%</div>
 														<span className={`text-md font-bold text-${maturity.color}-700`}> &nbsp;{maturity.level}&nbsp;</span>
-														<span className="text-[13px] text-gray-900"> ({maturity.description})</span>
+														<span className="text-[13px] text-gray-700">({maturity.description})</span>
 														<div className="flex shrink-0"></div>
 													</div>
 												</div>
 											);
 										})}
-									</div>
 								</Card>
 							</motion.div>
 						</div>
@@ -351,7 +336,7 @@ export const ResultsPage: React.FC = () => {
 
 								<div className="grid md:grid-cols-3 gap-6">
 									<div>
-										<h3 className="text-sm font-medium text-gray-700 mb-2">Participant Information</h3>
+										<h3 className="text-sm uppercase font-bold mb-2">Participant Information</h3>
 										<div className="space-y-1 text-sm text-gray-700">
 											<div>
 												<span className="font-bold">Name:</span> {sanitizedUserInfo?.name || 'N/A'}
@@ -366,7 +351,7 @@ export const ResultsPage: React.FC = () => {
 									</div>
 
 									<div>
-										<h3 className="text-sm font-medium text-gray-700 mb-2">Organization Details</h3>
+										<h3 className="text-sm uppercase font-bold mb-2">Organization Details</h3>
 										<div className="space-y-1 text-sm text-gray-700">
 											<div>
 												<span className="font-bold">Industry:</span> {sanitizedUserInfo?.industry || 'N/A'}
@@ -381,7 +366,7 @@ export const ResultsPage: React.FC = () => {
 									</div>
 
 									<div>
-										<h3 className="text-sm font-medium text-gray-700 mb-2">Assessment Details</h3>
+										<h3 className="text-sm uppercase font-bold mb-2">Assessment Details</h3>
 										<div className="space-y-1 text-sm text-gray-700">
 											<div>
 												<span className="font-bold">Type:</span> {result.assessmentType === 'full' ? 'Full Assessment' : 'Quick Assessment'}
@@ -392,7 +377,7 @@ export const ResultsPage: React.FC = () => {
 											<div>
 												<span className="font-bold">Completed:</span> {new Date(result.timestamp).toLocaleString()}
 											</div>
-											{result.completionTime && (
+											{!!result.completionTime && (
 												<div>
 													<span className="font-bold">Duration:</span> {result.completionTime} minutes
 												</div>
