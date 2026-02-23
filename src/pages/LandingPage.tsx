@@ -22,7 +22,7 @@ export const LandingPage: React.FC = () => {
 				<section className="bg-gray-200 py-24 flex items-center gap-4">
 					<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
 						<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-							<h1 className="mb-6 text-4xl md:text-6xl">
+							<h1 className="mb-6 text-3xl md:text-5xl">
 								<span className="text-gradient">CTI-CMM</span> Assessment
 							</h1>
 							<p className="text-xl max-w-3xl mx-auto mb-8">

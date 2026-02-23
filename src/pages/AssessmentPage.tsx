@@ -14,7 +14,7 @@ export const AssessmentPage: React.FC = () => {
 		userInfo,
 		currentQuestionIndex,
 		responses,
-		// isCompleted,
+		isCompleted,
 		getCurrentQuestion,
 		getResponseForQuestion,
 		getProgress,
@@ -31,54 +31,48 @@ export const AssessmentPage: React.FC = () => {
 	const currentResponse = currentQuestion ? getResponseForQuestion(currentQuestion.id) : null;
 
 	const shuffleQuestions = (questions: AssessmentQuestion['options']) => {
-
 		const copy = [...questions];
 		const output = copy.sort(() => Math.random() - 0.5);
 		console.log(output);
 		return output;
 	};
 
-    const [currentQuestionOrder, setCurrentQuestionOrder] = React.useState<AssessmentQuestion['options']>([]);
+	const [currentQuestionOrder, setCurrentQuestionOrder] = React.useState<AssessmentQuestion['options']>([]);
 
-    useEffect(() => {
-        if (currentQuestion) {
-            const newCurrentQuestionOrder = shuffleQuestions(currentQuestion.options);
-            console.log(newCurrentQuestionOrder);
+	useEffect(() => {
+		if (currentQuestion) {
+			const newCurrentQuestionOrder = shuffleQuestions(currentQuestion.options);
+			console.log(newCurrentQuestionOrder);
 
-            setCurrentQuestionOrder(newCurrentQuestionOrder);
-        }
-    }, [currentQuestion]);
+			setCurrentQuestionOrder(newCurrentQuestionOrder);
+		}
+	}, [currentQuestion]);
 
-    // Add keystroke detection for allowing the user to select options using 1-4 keys and navigate with arrow keys
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (!currentQuestion) return;
+	// Add keystroke detection for allowing the user to select options using 1-4 keys and navigate with arrow keys
+	useEffect(() => {
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (!currentQuestion) return;
 
-            if (event.key >= '1' && event.key <= '4') {
-                const optionIndex = parseInt(event.key) - 1;
-                const option = currentQuestionOrder[optionIndex];
-                if (option) {
-                    handleAnswerSelect(option.value, option.score);
-                }
-            } else if (event.key === 'ArrowRight') {
-                handleNext();
-            } else if (event.key === 'ArrowLeft') {
-                handlePrevious();
-            } else if (event.key === 'Enter') {
-                handleNext();
+			if (event.key >= '1' && event.key <= '4') {
+				const optionIndex = parseInt(event.key) - 1;
+				const option = currentQuestionOrder[optionIndex];
+				if (option) {
+					handleAnswerSelect(option.value, option.score);
+				}
+			} else if (event.key === 'ArrowRight') {
+				handleNext();
+			} else if (event.key === 'ArrowLeft') {
+				handlePrevious();
+			} else if (event.key === 'Enter') {
+				handleNext();
+			}
+		};
 
-                if (currentQuestionIndex === questionSet.length - 1 && responses.length === questionSet.length) {
-                    calculateResults();
-                    navigate('/results');
-                }
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyDown);
-        return () => {
-            window.removeEventListener('keydown', handleKeyDown);
-        };
-    }, [currentQuestion, currentQuestionOrder]);
+		window.addEventListener('keydown', handleKeyDown);
+		return () => {
+			window.removeEventListener('keydown', handleKeyDown);
+		};
+	}, [currentQuestion, currentQuestionOrder]);
 
 	const previousQuestionIndexRef = useRef<number>(currentQuestionIndex);
 	const lastDirectionRef = useRef<1 | -1>(1);
@@ -121,8 +115,15 @@ export const AssessmentPage: React.FC = () => {
 	};
 
 	const handleNext = () => {
-		if (currentQuestionIndex < questionSet.length - 1) {
+		console.log(currentQuestionIndex, questionSet.length);
+
+		if (currentQuestionIndex <= questionSet.length - 1) {
 			goToNextQuestion();
+		}
+
+		if (currentQuestionIndex === questionSet.length - 1 && responses.length === questionSet.length && isCompleted) {
+			calculateResults();
+			navigate('/results');
 		}
 	};
 
@@ -259,11 +260,13 @@ export const AssessmentPage: React.FC = () => {
 					</div>
 				</div>
 
-                <div className="px-4 sm:px-6 lg:px-8">
-                    <div className="max-w-6xl mx-auto">
-                        <p className="text-center text-sm text-gray-600">Tip: You can use the number keys (1-4) to select an answer and the arrow keys to navigate between questions.</p>
-                    </div>
-                </div>
+				<div className="px-4 sm:px-6 lg:px-8">
+					<div className="max-w-6xl mx-auto">
+						<p className="text-center text-sm text-gray-600">
+							Tip: You can use the number keys (1-4) to select an answer and the arrow keys to navigate between questions.
+						</p>
+					</div>
+				</div>
 
 				{/* Navigation Footer */}
 				<div className="bg-gray-200 py-4 px-4 sm:px-6 lg:px-8">

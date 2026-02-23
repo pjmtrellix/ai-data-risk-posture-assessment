@@ -132,54 +132,54 @@ export const ResultsPage: React.FC = () => {
 		<Layout title="Assessment Results" showNavigation={true} showFooter={true}>
 			<div className="flex-1 overflow-y-auto">
 				{/* Header Section */}
-				<section className="bg-gray-200 py-24 px-4 sm:px-6 lg:px-8 flex items-center gap-4">
-					<button
-						onClick={goToPreviousResult}
-						disabled={currentResultIndex === 0}
-						className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors">
-						<Icon iconName="ChevronLeft" className="h-8 w-8 text-blue-700" />
-					</button>
-					<div className="max-w-6xl mx-auto flex-1">
-						<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-							<div className="flex flex-col items-center justify-center mb-4 gap-4">
-								<h1 className="text-4xl md:text-6xl">Your Maturity Assessment Results</h1>
-								<div className="flex flex-col items-center gap-4">
-									<div className="flex gap-4 items-center rounded-full bg-white pe-4">
-										{result.assessmentType === 'quick' ? (
-											<div className="text-xl font-semibold flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
-												<Icon iconName="Speedometer2" className="h-8 w-8" />
-												<span>
-													<i>Quick</i>
-												</span>
-											</div>
-										) : (
-											<div className="text-xl font-semibold flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
-												<Icon iconName="Check2Circle" className="h-8 w-8" />
-												<span>
-													<i>Full</i>
-												</span>
-											</div>
-										)}
-										<span className="text-xl font-semibold">Completed on {new Date(result.timestamp).toLocaleDateString()}</span>
-									</div>
-
-									{getResultCount() > 1 && (
-										<p className="text-gray-700 leading-tight">
-											Assessment {currentResultIndex + 1} of {getResultCount()}
-										</p>
-									)}
-								</div>
-							</div>
-
-							{/* Overall Score */}
-						</motion.div>
-					</div>
-					<button
-						onClick={goToNextResult}
-						disabled={currentResultIndex === getResultCount() - 1}
-						className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors">
-						<Icon iconName="ChevronRight" className="h-8 w-8 text-blue-700" />
-					</button>
+				<section className="bg-gray-200 py-12 px-4 sm:px-6 lg:px-8">
+					<div className="max-w-6xl mx-auto flex justify-between items-center">
+                        <button
+                            onClick={goToPreviousResult}
+                            disabled={currentResultIndex === 0}
+                            className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors">
+                            <Icon iconName="ChevronLeft" className="h-8 w-8 text-blue-700" />
+                        </button>
+                        <div className="mx-auto flex-1">
+                            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
+                                <div className="flex flex-col items-center justify-center mb-4 gap-4">
+                                    <h1 className="text-3xl md:text-5xl">Your Threat Intelligence Maturity<br className='hide md:inline'></br>Assessment Results</h1>
+                                    <div className="flex flex-col items-center gap-4">
+                                        <div className="flex gap-4 items-center rounded-full bg-white pe-4">
+                                            {result.assessmentType === 'quick' ? (
+                                                <div className="text-xl font-semibold flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
+                                                    <Icon iconName="Speedometer2" className="h-8 w-8" />
+                                                    <span>
+                                                        <i>Quick</i>
+                                                    </span>
+                                                </div>
+                                            ) : (
+                                                <div className="text-xl font-semibold flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
+                                                    <Icon iconName="Check2Circle" className="h-8 w-8" />
+                                                    <span>
+                                                        <i>Full</i>
+                                                    </span>
+                                                </div>
+                                            )}
+                                            <span className="text-xl font-semibold">Completed on {new Date(result.timestamp).toLocaleDateString()}</span>
+                                        </div>
+                                        {getResultCount() > 1 && (
+                                            <p className="text-gray-700 leading-tight">
+                                                Assessment {currentResultIndex + 1} of {getResultCount()}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                                {/* Overall Score */}
+                            </motion.div>
+                        </div>
+                        <button
+                            onClick={goToNextResult}
+                            disabled={currentResultIndex === getResultCount() - 1}
+                            className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors">
+                            <Icon iconName="ChevronRight" className="h-8 w-8 text-blue-700" />
+                        </button>
+                    </div>
 				</section>
 
 				{/* Submission Status */}
@@ -389,6 +389,7 @@ export const ResultsPage: React.FC = () => {
 						</motion.div>
 
 						{/* Advanced Analytics Section */}
+						{/* {benchmarkData && recommendations.length > 0 && ( */}
 						{benchmarkData && recommendations.length > 0 && (
 							<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.7 }} className="mt-8">
 								<Card className="p-6">
@@ -472,17 +473,6 @@ export const ResultsPage: React.FC = () => {
 								<Button onClick={handleDownloadResults} variant="secondary" size="lg">
 									<Icon iconName="Download" size={20} />
 									Download Results
-								</Button>
-
-								<Button
-									onClick={() => {
-										/* TODO: Implement sharing */
-									}}
-									variant="secondary"
-									disabled
-									size="lg">
-									<Icon iconName="ShareFill" size={20} />
-									Share Results (Coming Soon)
 								</Button>
 
 								<Button onClick={handleStartNew} size="lg">

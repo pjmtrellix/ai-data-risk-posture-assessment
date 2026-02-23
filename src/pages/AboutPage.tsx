@@ -12,7 +12,7 @@ export const AboutPage: React.FC = () => {
 			<div className="flex flex-col flex-1 relative overflow-hidden gap-24">
 				<section className="bg-gray-200 py-24 flex items-center gap-4">
 					<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-						<h1 className="text-4xl md:text-6xl text-center self-center">About CTI-CMM Assessment</h1>
+						<h1 className="text-3xl md:text-5xl text-center self-center">About CTI-CMM Assessment</h1>
 					</div>
 				</section>
 				<section>

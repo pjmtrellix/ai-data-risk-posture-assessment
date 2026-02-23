@@ -189,6 +189,8 @@ export const useAssessmentStore = create<AssessmentState>((set, get) => ({
 
 			// Assessment is completed when all questions are answered
 			const isCompleted = state.responses.length >= questionSet.length;
+            console.log(isCompleted);
+
 
 			const newState = {
 				currentQuestionIndex: nextIndex,

@@ -1,6 +1,6 @@
-import type { 
-  AssessmentResult, 
-  BenchmarkData, 
+import type {
+  AssessmentResult,
+  BenchmarkData,
   Recommendation,
   HistoricalAssessment,
   TrendAnalysis,
@@ -78,11 +78,11 @@ const REGION_BENCHMARKS = {
  */
 export async function generateBenchmarkData(result: AssessmentResult): Promise<BenchmarkData> {
   const { userInfo } = result;
-  
+
   try {
     // Try to get dynamic benchmark data from the API
     const dynamicBenchmarks = await fetchDynamicBenchmarks(userInfo.industry, userInfo.region, userInfo.companySize);
-    
+
     if (dynamicBenchmarks) {
       console.log('Using dynamic benchmark data');
       return generateBenchmarkFromDynamicData(result, dynamicBenchmarks);
@@ -90,7 +90,7 @@ export async function generateBenchmarkData(result: AssessmentResult): Promise<B
   } catch (error) {
     console.warn('Failed to fetch dynamic benchmarks, falling back to static data:', error);
   }
-  
+
   // Fallback to static benchmark data
   console.log('Using fallback static benchmark data');
   const industryKey = userInfo.industry as keyof typeof FALLBACK_INDUSTRY_BENCHMARKS;
@@ -104,11 +104,11 @@ export async function generateBenchmarkData(result: AssessmentResult): Promise<B
   const regionPercentile = calculatePercentile(result.overallPercentage, region.average);
 
   const domainComparisons = {} as BenchmarkData['domainComparisons'];
-  
+
   result.domainScores.forEach(domainScore => {
     const domain = domainScore.domain;
     const industryAverage = industry.domains[domain];
-    
+
     domainComparisons[domain] = {
       userScore: domainScore.percentage,
       industryAverage,
@@ -144,11 +144,11 @@ function calculatePercentile(userScore: number, benchmarkAverage: number): numbe
   // In reality, this would use actual distribution data
   const standardDeviation = 15; // Assumed standard deviation
   const zScore = (userScore - benchmarkAverage) / standardDeviation;
-  
+
   // Convert z-score to percentile (approximation)
   let percentile = 50 + (zScore * 15);
   percentile = Math.max(1, Math.min(99, percentile));
-  
+
   return Math.round(percentile);
 }
 
@@ -156,14 +156,16 @@ function calculatePercentile(userScore: number, benchmarkAverage: number): numbe
  * Generate personalized recommendations based on assessment results
  */
 export function generateRecommendations(result: AssessmentResult, benchmarkData: BenchmarkData): Recommendation[] {
-  const recommendations: Recommendation[] = [];
-  
+const recommendations: Recommendation[] = [];
+  console.log(benchmarkData);
+
+
   // Analyze each domain for improvement opportunities
   result.domainScores.forEach(domainScore => {
     const domain = domainScore.domain;
     const percentage = domainScore.percentage;
     const percentile = benchmarkData.domainComparisons[domain].percentile;
-    
+
     // Generate recommendations based on score and comparison
     if (percentage < 60 || percentile < 25) {
       recommendations.push(...generateDomainRecommendations(domain, 'high'));
@@ -212,11 +214,11 @@ export function generateRecommendations(result: AssessmentResult, benchmarkData:
  * Generate domain-specific recommendations
  */
 function generateDomainRecommendations(
-  domain: AssessmentDomain, 
+  domain: AssessmentDomain,
   priority: 'high' | 'medium' | 'low'
 ): Recommendation[] {
   const recommendations: Recommendation[] = [];
-  
+
   const domainRecommendationTemplates = {
     threat: {
       high: {
@@ -439,7 +441,7 @@ function generateDomainRecommendations(
   };
 
   const template = domainRecommendationTemplates[domain][priority];
-  
+
   recommendations.push({
     id: `${domain}-${priority}-primary`,
     domain,
@@ -459,26 +461,26 @@ function generateDomainRecommendations(
  * Analyze trends from historical assessments
  */
 export function analyzeTrends(
-  currentAssessment: AssessmentResult, 
+  currentAssessment: AssessmentResult,
   historicalAssessments: HistoricalAssessment[]
 ): TrendAnalysis | null {
   if (historicalAssessments.length < 2) {
     return null; // Need at least 2 assessments for trend analysis
   }
 
-  const sortedHistory = historicalAssessments.sort((a, b) => 
+  const sortedHistory = historicalAssessments.sort((a, b) =>
     new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
   );
-  
+
   const previousAssessment = sortedHistory[sortedHistory.length - 1];
   const overallChange = currentAssessment.overallPercentage - previousAssessment.overallPercentage;
-  
-  const overallTrend: 'improving' | 'declining' | 'stable' = 
-    Math.abs(overallChange) < 3 ? 'stable' : 
+
+  const overallTrend: 'improving' | 'declining' | 'stable' =
+    Math.abs(overallChange) < 3 ? 'stable' :
     overallChange > 0 ? 'improving' : 'declining';
 
   const domainTrends = {} as TrendAnalysis['domainTrends'];
-  
+
   currentAssessment.domainScores.forEach(currentDomain => {
     const previousDomain = previousAssessment.domainScores.find(d => d.domain === currentDomain.domain);
     if (previousDomain) {
@@ -491,7 +493,7 @@ export function analyzeTrends(
   });
 
   const recommendations: string[] = [];
-  
+
   if (overallTrend === 'declining') {
     recommendations.push('Consider reviewing and revising your CTI program strategy');
     recommendations.push('Evaluate resource allocation and team capabilities');
@@ -527,7 +529,7 @@ export function generateIndustryInsights(
 ): string[] {
   const insights: string[] = [];
   const { userInfo } = result;
-  
+
   // Overall performance insights
   if (benchmarkData.industry.percentile >= 75) {
     insights.push(`Your CTI program is performing in the top 25% of ${userInfo.industry} organizations.`);
@@ -540,10 +542,10 @@ export function generateIndustryInsights(
   }
 
   // Domain-specific insights
-  const strongestDomain = result.domainScores.reduce((prev, current) => 
+  const strongestDomain = result.domainScores.reduce((prev, current) =>
     prev.percentage > current.percentage ? prev : current
   );
-  const weakestDomain = result.domainScores.reduce((prev, current) => 
+  const weakestDomain = result.domainScores.reduce((prev, current) =>
     prev.percentage < current.percentage ? prev : current
   );
 
@@ -576,10 +578,10 @@ export function calculateROIEstimates(
   // Simplified ROI calculation based on company size and improvement target
   const improvementNeeded = targetScore - currentScore;
   const companySizeMultiplier = getCompanySizeMultiplier(userInfo.companySize);
-  
+
   const baseCost = 50000; // Base cost for CTI improvements
   const estimatedCost = (baseCost * (improvementNeeded / 25) * companySizeMultiplier).toLocaleString();
-  
+
   return {
     estimatedCost: `$${estimatedCost}`,
     estimatedBenefits: [
@@ -614,13 +616,13 @@ async function fetchDynamicBenchmarks(industry: string, region: string, companyS
       region,
       companySize
     });
-    
+
     // Return data even with small sample sizes, but indicate confidence level
     if (response.data) {
       console.log('Fetched dynamic benchmark data:', response.data);
       return response.data;
     }
-    
+
     return null;
   } catch (error) {
     console.warn('Error fetching dynamic benchmarks:', error);
@@ -633,13 +635,13 @@ async function fetchDynamicBenchmarks(industry: string, region: string, companyS
  */
 function generateBenchmarkFromDynamicData(result: AssessmentResult, dynamicData: any): BenchmarkData {
   const domainComparisons = {} as BenchmarkData['domainComparisons'];
-  
+
   // Process domain comparisons if available
   if (dynamicData.domainComparisons) {
     result.domainScores.forEach(domainScore => {
       const domain = domainScore.domain;
       const dynamicDomain = dynamicData.domainComparisons[domain];
-      
+
       if (dynamicDomain && dynamicDomain.average !== null) {
         domainComparisons[domain] = {
           userScore: domainScore.percentage,
@@ -658,21 +660,21 @@ function generateBenchmarkFromDynamicData(result: AssessmentResult, dynamicData:
       }
     });
   }
-  
+
   // Use dynamic data when available, but always calculate percentiles
-  const industryAverage = dynamicData.industry?.average !== null && dynamicData.industry?.average !== undefined ? 
+  const industryAverage = dynamicData.industry?.average !== null && dynamicData.industry?.average !== undefined ?
     dynamicData.industry.average : 70;
-  const companySizeAverage = dynamicData.companySize?.average !== null && dynamicData.companySize?.average !== undefined ? 
+  const companySizeAverage = dynamicData.companySize?.average !== null && dynamicData.companySize?.average !== undefined ?
     dynamicData.companySize.average : 70;
-  const regionAverage = dynamicData.region?.average !== null && dynamicData.region?.average !== undefined ? 
+  const regionAverage = dynamicData.region?.average !== null && dynamicData.region?.average !== undefined ?
     dynamicData.region.average : 70;
-  
+
   return {
     industry: {
       average: industryAverage,
       percentile: calculateDynamicPercentile(
-        result.overallPercentage, 
-        industryAverage, 
+        result.overallPercentage,
+        industryAverage,
         dynamicData.industry?.standardDeviation || 15
       ),
       sampleSize: dynamicData.industry?.sampleSize || 0,
@@ -683,8 +685,8 @@ function generateBenchmarkFromDynamicData(result: AssessmentResult, dynamicData:
     companySize: {
       average: companySizeAverage,
       percentile: calculateDynamicPercentile(
-        result.overallPercentage, 
-        companySizeAverage, 
+        result.overallPercentage,
+        companySizeAverage,
         dynamicData.companySize?.standardDeviation || 15
       ),
       sampleSize: dynamicData.companySize?.sampleSize || 0,
@@ -695,8 +697,8 @@ function generateBenchmarkFromDynamicData(result: AssessmentResult, dynamicData:
     region: {
       average: regionAverage,
       percentile: calculateDynamicPercentile(
-        result.overallPercentage, 
-        regionAverage, 
+        result.overallPercentage,
+        regionAverage,
         15
       ),
       sampleSize: dynamicData.region?.sampleSize || 0,
@@ -715,15 +717,15 @@ function generateBenchmarkFromDynamicData(result: AssessmentResult, dynamicData:
  */
 function calculateDynamicPercentile(userScore: number, average: number, standardDeviation: number): number {
   const zScore = (userScore - average) / standardDeviation;
-  
+
   // Convert z-score to percentile (simplified normal distribution approximation)
   let percentile = 50;
-  
+
   if (zScore > 0) {
     percentile = 50 + Math.min(zScore * 16, 49); // Cap at 99th percentile
   } else {
-    percentile = 50 + Math.max(zScore * 16, -49); // Floor at 1st percentile  
+    percentile = 50 + Math.max(zScore * 16, -49); // Floor at 1st percentile
   }
-  
+
   return Math.round(Math.max(1, Math.min(99, percentile)));
 }
