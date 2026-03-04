@@ -164,7 +164,7 @@
     --body-bg: #fff;
 }
 
-.icon-recolor-situation {
+.icon-recolor-teal {
 	filter: hue-rotate(50deg) brightness(1.05);
 }
 
@@ -185,7 +185,7 @@
     position: absolute;
     inset: 0;
     /* background-color: rgba(0, 0, 0, .5); */
-    background: conic-gradient(from 0deg in oklch, var(--orange) 0deg, var(--orange) 10deg, var(--teal) 62deg, var(--teal) 82deg, var(--light-blue) 134deg, var(--light-blue) 154deg, var(--indigo-dark) 206deg, var(--indigo-dark) 226deg, var(--purple) 278deg, var(--purple) 298deg, var(--orange) 350deg);
+    background: conic-gradient(from 0deg in oklch, var(--light-blue) 0deg, var(--light-blue) 10deg, var(--teal) 110deg, var(--teal) 130deg, var(--purple) 230deg, var(--purple) 250deg, var(--light-blue) 350deg);
     mix-blend-mode: color;
     /* opacity: .5; */
     z-index: 1;
@@ -269,6 +269,23 @@
 }
 
 @layer components {
+	/* Section risk bar gradients */
+	.risk-bar {
+		@apply h-2 rounded-full transition-all duration-500;
+	}
+
+	.risk-bar-light-blue.risk-optimized { background: var(--light-blue); }
+	.risk-bar-light-blue.risk-inconsistent { background: linear-gradient(to right, var(--light-blue), var(--yellow)); }
+	.risk-bar-light-blue.risk-exposed { background: linear-gradient(to right, var(--light-blue), var(--red)); }
+
+	.risk-bar-teal.risk-optimized { background: var(--teal); }
+	.risk-bar-teal.risk-inconsistent { background: linear-gradient(to right, var(--teal), var(--yellow)); }
+	.risk-bar-teal.risk-exposed { background: linear-gradient(to right, var(--teal), var(--red)); }
+
+	.risk-bar-purple.risk-optimized { background: var(--purple); }
+	.risk-bar-purple.risk-inconsistent { background: linear-gradient(to right, var(--purple), var(--yellow)); }
+	.risk-bar-purple.risk-exposed { background: linear-gradient(to right, var(--purple), var(--red)); }
+
 	.btn-primary {
 		@apply bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-navy-900;
 	}

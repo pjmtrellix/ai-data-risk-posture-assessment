@@ -1,406 +1,163 @@
-import type { AssessmentQuestion } from '../types';
+import type { AssessmentQuestion, RiskPostureMapping, AssessmentSection } from '../types';
 
-export const quickAssessmentQuestions: AssessmentQuestion[] = [
-  // THREAT Domain Questions (Q1-Q2)
-  {
-    id: 'q1',
-    domain: 'threat',
-    text: 'How does your organization assess the relevance of threats?',
-    options: [
-      {
-        value: 'A',
-        text: 'We consume generic threat feeds, but there\'s no structured process',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'We review threats based on recent incidents or alerts',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'We align threats to our critical assets and business functions',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'We use a threat model to prioritize actors and campaigns relevant to us',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-  {
-    id: 'q2',
-    domain: 'threat',
-    text: 'How well does your team understand adversaries targeting your sector?',
-    options: [
-      {
-        value: 'A',
-        text: 'We have little to no insight on threat actors or TTPs',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'We rely on internal alerts and vendor reports',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'We track relevant threat groups regularly',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'We analyze threat actors proactively and simulate scenarios',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-
-  // SITUATION Domain Questions (Q3-Q4)
-  {
-    id: 'q3',
-    domain: 'situation',
-    text: 'How prepared is your team to anticipate future threats?',
-    options: [
-      {
-        value: 'A',
-        text: 'We\'re mostly reactive and respond as issues arise',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'We adjust posture based on evolving alerts or advisories',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'We monitor threat trends and adjust controls periodically',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'We forecast threats and simulate what-if scenarios regularly',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-  {
-    id: 'q4',
-    domain: 'situation',
-    text: 'What level of situational awareness do your executives receive?',
-    options: [
-      {
-        value: 'A',
-        text: 'None or very minimal',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'High-level updates during major incidents',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'Quarterly or periodic threat briefings',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'Tailored, actionable reports aligned with business or mission priorities',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-
-  // RESPONSE Domain Questions (Q5-Q6)
-  {
-    id: 'q5',
-    domain: 'response',
-    text: 'How integrated is threat intelligence in your incident response process?',
-    options: [
-      {
-        value: 'A',
-        text: 'It\'s not integrated',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'It\'s used reactively during critical incidents',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'It supports enrichment and detection tuning',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'It informs IR planning, playbooks, and automated containment',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-  {
-    id: 'q6',
-    domain: 'response',
-    text: 'How does your CTI function support detection and response?',
-    options: [
-      {
-        value: 'A',
-        text: 'We don\'t have a dedicated CTI function',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'CTI is shared on request or during escalations',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'CTI feeds into IR and detection workflows',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'We have bi-directional integration between CTI, SOC, and IR',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-
-  // RISK Domain Questions (Q7-Q8)
-  {
-    id: 'q7',
-    domain: 'risk',
-    text: 'How does your organization prioritize vulnerabilities?',
-    options: [
-      {
-        value: 'A',
-        text: 'Based on severity scores (e.g., CVSS) only',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'We sometimes use threat intel to assess priority',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'We use threat intel to adjust patching priorities regularly',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'Threat intel drives a risk-based, business-aligned patch strategy',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-  {
-    id: 'q8',
-    domain: 'risk',
-    text: 'How is threat intelligence used in your risk management practices?',
-    options: [
-      {
-        value: 'A',
-        text: 'It\'s not currently used',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'Used occasionally in risk assessments',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'Regularly influences specific risk decisions',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'Embedded in enterprise risk evaluation and mitigation plans',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-
-  // PROGRAM Domain Questions (Q9-Q11)
-  {
-    id: 'q9',
-    domain: 'program',
-    text: 'What best describes your CTI program maturity?',
-    options: [
-      {
-        value: 'A',
-        text: 'No formal CTI function exists',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'Some informal or ad hoc CTI efforts',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'A defined CTI function with repeatable processes',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'A mature CTI program with budget, KPIs, and exec support',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-  {
-    id: 'q10',
-    domain: 'program',
-    text: 'How is threat intelligence aligned to business or mission goals?',
-    options: [
-      {
-        value: 'A',
-        text: 'It\'s largely disconnected from strategic goals',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'Sometimes mapped to cybersecurity priorities',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'Aligned with cybersecurity and operational strategy',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'Fully integrated into enterprise and risk objectives',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  },
-  {
-    id: 'q11',
-    domain: 'program',
-    text: 'How does your organization measure the value of CTI?',
-    options: [
-      {
-        value: 'A',
-        text: 'We don\'t measure it',
-        score: 1,
-        level: 'Ad hoc'
-      },
-      {
-        value: 'B',
-        text: 'We track activity (e.g., reports produced)',
-        score: 2,
-        level: 'Emerging'
-      },
-      {
-        value: 'C',
-        text: 'We measure CTI\'s impact on detection/response',
-        score: 3,
-        level: 'Defined & Repeatable'
-      },
-      {
-        value: 'D',
-        text: 'We track its effect on risk reduction and decision quality',
-        score: 4,
-        level: 'Optimized & Integrated'
-      }
-    ]
-  }
+// All 10 assessment questions: A=10, B=5, C=1
+export const assessmentQuestions: AssessmentQuestion[] = [
+	// Section 1: Policy (3 questions)
+	{
+		id: 'q1',
+		section: 'policy',
+		text: 'Does your organization have a formal Acceptable Use Policy (AUP) specifically for Generative AI?',
+		options: [
+			{ value: 'A', text: "No formal policy exists; usage is at the employee's discretion.", score: 10 },
+			{ value: 'B', text: 'We have a general data handling policy, and have added some AI language.', score: 5 },
+			{ value: 'C', text: 'Yes, a dedicated AI policy defines authorized tools and prohibited data types.', score: 1 },
+		],
+	},
+	{
+		id: 'q2',
+		section: 'policy',
+		text: 'How are you addressing emerging global AI regulations (e.g., EU AI Act, local mandates)?',
+		options: [
+			{ value: 'A', text: "We haven't yet evaluated how these regulations apply to us.", score: 10 },
+			{ value: 'B', text: "We are tracking them, but haven't updated our internal controls.", score: 5 },
+			{ value: 'C', text: 'Our policies are proactively mapped to current and emerging regulatory requirements.', score: 1 },
+		],
+	},
+	{
+		id: 'q3',
+		section: 'policy',
+		text: 'Does your organization have policies for how AI tools and agents interact with internal databases that contain sensitive information, including "read/write" access permissions?',
+		options: [
+			{ value: 'A', text: 'No; there are no specific rules regarding which databases AI can or cannot touch.', score: 10 },
+			{ value: 'B', text: "We have general data access rules, but they haven't been updated for AI-driven queries or agents.", score: 5 },
+			{ value: 'C', text: 'Yes; we have a "Strict-Allow" list and explicit blacklists for sensitive data repositories.', score: 1 },
+		],
+	},
+	// Section 2: Training (3 questions)
+	{
+		id: 'q4',
+		section: 'training',
+		text: 'How often is AI-specific risk training provided to your workforce?',
+		options: [
+			{ value: 'A', text: 'We have not conducted an AI-specific risk training yet.', score: 10 },
+			{ value: 'B', text: 'Once a year, as part of general security awareness.', score: 5 },
+			{ value: 'C', text: 'Regularly, with updates as new AI capabilities and risks emerge.', score: 1 },
+		],
+	},
+	{
+		id: 'q5',
+		section: 'training',
+		text: 'Would you describe the leadership and staff at your organization as advocates for safe AI adoption who model best practices?',
+		options: [
+			{ value: 'A', text: 'No; most see AI as a "magic box" without understanding data privacy risks.', score: 10 },
+			{ value: 'B', text: 'Not really; there is some awareness, but unsanctioned AI use is likely high.', score: 5 },
+			{ value: 'C', text: 'Absolutely; our team understands acceptable use and the risks of inputting confidential information into AI models.', score: 1 },
+		],
+	},
+	{
+		id: 'q6',
+		section: 'training',
+		text: 'Do you use "in-the-moment" training (e.g., real-time alerts when a user tries to upload or paste sensitive data into an AI tool)?',
+		options: [
+			{ value: 'A', text: 'No, we have no way of intercepting these actions.', score: 10 },
+			{ value: 'B', text: 'We rely on post-incident reviews or periodic audits.', score: 5 },
+			{ value: 'C', text: 'Yes, we provide real-time feedback/blocking to reinforce policy.', score: 1 },
+		],
+	},
+	// Section 3: Technology (4 questions)
+	{
+		id: 'q7',
+		section: 'technology',
+		text: 'How does your organization manage web browsers used to access AI sites and applications with enterprise data?',
+		options: [
+			{ value: 'A', text: 'Employees may use their preferred browser, including on personal devices, when handling enterprise data.', score: 10 },
+			{ value: 'B', text: 'Enterprise preferred browsers are suggested and pre-installed, but managed enterprise profiles are not strictly enforced.', score: 5 },
+			{ value: 'C', text: 'Enterprise-managed browser profiles are enforced, with integrated content inspection tools for data inspection. Non-managed browser access is disabled.', score: 1 },
+		],
+	},
+	{
+		id: 'q8',
+		section: 'technology',
+		text: 'How do you prevent sensitive data (PII, PHI, or Intellectual Property) from being uploaded to public AI sites?',
+		options: [
+			{ value: 'A', text: 'We rely entirely on employee judgement.', score: 10 },
+			{ value: 'B', text: 'We block access to known AI sites entirely (limiting productivity).', score: 5 },
+			{ value: 'C', text: 'We use Data Loss Prevention (DLP) to monitor and block sensitive data in real-time.', score: 1 },
+		],
+	},
+	{
+		id: 'q9',
+		section: 'technology',
+		text: 'Can your team see in real-time when sensitive data is shared with URL-based AI tools across your environment and take immediate action from a central location?',
+		options: [
+			{ value: 'A', text: 'No; we manually correlate from different tools and platforms.', score: 10 },
+			{ value: 'B', text: 'We can get reporting on past events and trends.', score: 5 },
+			{ value: 'C', text: 'Yes, we have a unified view of potential AI data exfiltration events and can take immediate action from that view.', score: 1 },
+		],
+	},
+	{
+		id: 'q10',
+		section: 'technology',
+		text: 'Can you detect and automate action if an AI tool is making bulk transfers or unauthorized queries to a sensitive database?',
+		options: [
+			{ value: 'A', text: "No; we don't have any activity monitoring capabilities associated with our databases.", score: 10 },
+			{ value: 'B', text: 'We see the activity and create an alert, but have no way to terminate the session.', score: 5 },
+			{ value: 'C', text: 'Yes; we have comprehensive database activity monitoring and create rules to terminate sessions automatically for suspicious activity.', score: 1 },
+		],
+	},
 ];
 
-// Domain information for display
-export const domainInfo = {
-  threat: {
-    name: 'THREAT',
-    fullName: 'Understanding & Monitoring the Threat Environment',
-    color: 'threat',
-    description: 'Focus on threat assessment relevance and adversary understanding',
-    icon: '🟠'
-    // icon: '🟧'
-  },
-  situation: {
-    name: 'SITUATION',
-    fullName: 'Situational Awareness & Strategic Foresight',
-    color: 'situation',
-    description: 'Focus on future threat preparation and executive awareness',
-    icon: '🟢'
-    // icon: '🟩'
-  },
-  response: {
-    name: 'RESPONSE',
-    fullName: 'Incident Response & Intelligence Enablement',
-    color: 'response',
-    description: 'Focus on CTI integration in incident response and detection',
-    icon: '🔵'
-    // icon: '🟦'
-  },
-  risk: {
-    name: 'RISK',
-    fullName: 'Threat-Informed Risk & Vulnerability Management',
-    color: 'risk',
-    description: 'Focus on vulnerability prioritization and risk management',
-    icon: '🟣'
-    // icon: '🟪'
-  },
-  program: {
-    name: 'PROGRAM',
-    fullName: 'CTI Program Management, Measurement, Governance',
-    color: 'program',
-    description: 'Focus on program maturity, business alignment, and value measurement',
-    icon: '🟣'
-    // icon: '🟪'
-  }
+// Risk posture mappings based on total score
+export const riskPostureMappings: RiskPostureMapping[] = [
+	{
+		minScore: 80,
+		maxScore: 100,
+		riskPosture: 'High',
+		label: 'Exposed',
+		description: "AI governance is in the early stages. Current controls provide limited visibility into AI data risk interactions and Shadow AI usage, leaving the organization's sensitive information at risk of data leakage.",
+	},
+	{
+		minScore: 40,
+		maxScore: 79,
+		riskPosture: 'Medium',
+		label: 'Moderate',
+		description: 'The organization has some AI data risk controls in place, but gaps exist that can lead to compromise and data breaches.',
+	},
+	{
+		minScore: 10,
+		maxScore: 39,
+		riskPosture: 'Low',
+		label: 'Optimized',
+		description: 'A mature framework is in place. Policy, training, and technology work together to provide strong visibility and control, allowing the organization to safely maximize AI productivity while protecting sensitive data.',
+	},
+];
+
+// Section labels and metadata
+export const sectionLabels: Record<AssessmentSection, { name: string; color: string; description: string; dot: string }> = {
+	policy: {
+		name: 'Policy',
+		color: 'light-blue',
+		dot: '🔵',
+		description: 'AI governance policies, acceptable use, and regulatory compliance',
+	},
+	training: {
+		name: 'Training',
+		color: 'teal',
+		dot: '🟢',
+		description: 'Workforce AI risk awareness and real-time training capabilities',
+	},
+	technology: {
+		name: 'Technology',
+		color: 'purple',
+		dot: '🟣',
+		description: 'Browser management, data loss prevention, and monitoring controls',
+	},
 };
 
-// Maturity level descriptions
-export const maturityLevels = {
-  0: { name: 'Ad hoc', description: 'No capability', points: 1 },
-  1: { name: 'Emerging', description: 'Partial implementation', points: 2 },
-  2: { name: 'Defined & Repeatable', description: 'Largely implemented', points: 3 },
-  3: { name: 'Optimized & Integrated', description: 'Fully implemented', points: 4 }
-};
+// Get risk posture from total score
+export function getRiskPosture(totalScore: number): RiskPostureMapping {
+	const mapping = riskPostureMappings.find(
+		(m) => totalScore >= m.minScore && totalScore <= m.maxScore
+	);
+	return mapping ?? riskPostureMappings[0];
+}

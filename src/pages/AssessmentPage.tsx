@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/layout';
 import { Card, Button, ProgressBar } from '../components/ui';
 import { useAssessmentStore } from '../hooks/useAssessmentStore';
-import { domainInfo } from '../config/assessmentData';
+import { sectionLabels, assessmentQuestions } from '../config/assessmentData';
 import { Icon } from '../components/ui/Icon';
 import type { AssessmentQuestion } from '../types';
 
@@ -22,43 +22,33 @@ export const AssessmentPage: React.FC = () => {
 		goToNextQuestion,
 		goToPreviousQuestion,
 		calculateResults,
-		getQuestionSet,
 	} = useAssessmentStore();
 
-	const questionSet = getQuestionSet();
+	const questionSet = assessmentQuestions;
 	const currentQuestion = getCurrentQuestion();
 	const progress = getProgress();
 	const currentResponse = currentQuestion ? getResponseForQuestion(currentQuestion.id) : null;
 
 	const shuffleQuestions = (questions: AssessmentQuestion['options']) => {
 		const copy = [...questions];
-		const output = copy.sort(() => Math.random() - 0.5);
-		console.log(output);
-		return output;
+		return copy.sort(() => Math.random() - 0.5);
 	};
 
 	const [currentQuestionOrder, setCurrentQuestionOrder] = React.useState<AssessmentQuestion['options']>([]);
 
 	useEffect(() => {
 		if (currentQuestion) {
-			const newCurrentQuestionOrder = shuffleQuestions(currentQuestion.options);
-			console.log(newCurrentQuestionOrder);
-
-			setCurrentQuestionOrder(newCurrentQuestionOrder);
+			setCurrentQuestionOrder(shuffleQuestions(currentQuestion.options));
 		}
 	}, [currentQuestion]);
 
-	// Add keystroke detection for allowing the user to select options using 1-4 keys and navigate with arrow keys
 	useEffect(() => {
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (!currentQuestion) return;
-
-			if (event.key >= '1' && event.key <= '4') {
+			if (event.key >= '1' && event.key <= '3') {
 				const optionIndex = parseInt(event.key) - 1;
 				const option = currentQuestionOrder[optionIndex];
-				if (option) {
-					handleAnswerSelect(option.value, option.score);
-				}
+				if (option) handleAnswerSelect(option.value, option.score);
 			} else if (event.key === 'ArrowRight') {
 				handleNext();
 			} else if (event.key === 'ArrowLeft') {
@@ -67,11 +57,8 @@ export const AssessmentPage: React.FC = () => {
 				handleNext();
 			}
 		};
-
 		window.addEventListener('keydown', handleKeyDown);
-		return () => {
-			window.removeEventListener('keydown', handleKeyDown);
-		};
+		return () => window.removeEventListener('keydown', handleKeyDown);
 	}, [currentQuestion, currentQuestionOrder]);
 
 	const previousQuestionIndexRef = useRef<number>(currentQuestionIndex);
@@ -89,17 +76,16 @@ export const AssessmentPage: React.FC = () => {
 		}
 	}, [currentQuestionIndex, direction]);
 
-	// Redirect to registration if no user info
 	useEffect(() => {
 		if (!userInfo) {
-			navigate('/register?type=quick');
+			navigate('/register');
 			return;
 		}
 	}, [userInfo, navigate]);
 
 	if (!userInfo || !currentQuestion) {
 		return (
-			<Layout title="CTI-CMM Assessment" showNavigation={true}>
+			<Layout title="AI Data Risk Assessment" showNavigation={true}>
 				<div className="flex-1 flex items-center justify-center">
 					<div className="text-center">
 						<div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -111,59 +97,40 @@ export const AssessmentPage: React.FC = () => {
 	}
 
 	const handleAnswerSelect = (optionValue: string, optionScore: number) => {
-		answerQuestion(currentQuestion.id, optionValue, optionScore, currentQuestion.domain);
+		answerQuestion(currentQuestion.id, optionValue, optionScore, currentQuestion.section);
 	};
 
-	const handleNext = () => {
-		console.log(currentQuestionIndex, questionSet.length);
-
-		if (currentQuestionIndex <= questionSet.length - 1) {
-			goToNextQuestion();
-		}
-
-		if (currentQuestionIndex === questionSet.length - 1 && responses.length === questionSet.length && isCompleted) {
-			calculateResults();
+	const handleNext = async () => {
+		if (currentQuestionIndex === questionSet.length - 1 && responses.length === questionSet.length) {
+			await calculateResults();
 			navigate('/results');
+			return;
+		}
+		if (currentQuestionIndex < questionSet.length - 1) {
+			goToNextQuestion();
 		}
 	};
 
 	const handlePrevious = () => {
-		if (currentQuestionIndex > 0) {
-			goToPreviousQuestion();
-		}
+		if (currentQuestionIndex > 0) goToPreviousQuestion();
 	};
 
-	const handleExit = () => {
-		navigate('/');
-	};
+	const handleExit = () => navigate('/');
 
 	const handleGoToQuestion = (index: number) => {
 		if (index >= 0 && index < questionSet.length) {
-			const targetQuestion = questionSet[index];
-			if (targetQuestion) {
-				// Update the current question index directly
-				useAssessmentStore.getState().goToQuestion(index);
-			}
+			useAssessmentStore.getState().goToQuestion(index);
 		}
 	};
 
-	const domain = domainInfo[currentQuestion?.domain as keyof typeof domainInfo];
+	const section = sectionLabels[currentQuestion.section];
 	const isLastQuestion = currentQuestionIndex === questionSet.length - 1;
 	const canProceed = currentResponse !== null;
 
 	const questionVariants = {
-		enter: (navDirection: 1 | -1) => ({
-			opacity: 0,
-			x: navDirection === 1 ? 20 : -20,
-		}),
-		center: {
-			opacity: 1,
-			x: 0,
-		},
-		exit: (navDirection: 1 | -1) => ({
-			opacity: 0,
-			x: navDirection === 1 ? -20 : 20,
-		}),
+		enter: (navDirection: 1 | -1) => ({ opacity: 0, x: navDirection === 1 ? 20 : -20 }),
+		center: { opacity: 1, x: 0 },
+		exit: (navDirection: 1 | -1) => ({ opacity: 0, x: navDirection === 1 ? -20 : 20 }),
 	};
 
 	return (
@@ -172,19 +139,13 @@ export const AssessmentPage: React.FC = () => {
 				{/* Progress Header */}
 				<div className="bg-gray-200 pt-2 pb-8 px-4 sm:px-6 lg:px-8">
 					<div className="max-w-4xl mx-auto">
-						{/* <div className="flex items-center justify-between">
-							<div className="text-sm text-gray-800">
-								Question {currentQuestionIndex + 1} of {questionSet.length}
-							</div>
-							<div className="text-sm text-gray-800">{Math.round(progress)}% Complete</div>
-						</div> */}
 						<ProgressBar
 							currentQuestionIndex={currentQuestionIndex}
 							questionCount={questionSet.length}
 							responses={responses}
 							progress={progress}
 							size="lg"
-							color={domain.color}
+							color={section.color}
 							handleGoToQuestion={handleGoToQuestion}
 						/>
 					</div>
@@ -204,12 +165,9 @@ export const AssessmentPage: React.FC = () => {
 								transition={{ duration: 0.3 }}>
 								<Card className="p-8">
 									<div className="flex justify-between items-center mb-6">
-										<div className="inline-flex items-center">
-											<span className={`text-2xl mr-3 icon-recolor-${domain.color}`}>{domain.icon}</span>
-											<div className="text-left leading-none">
-												<div className={`font-bold text-${domain.color}-600`}>{domain.name}</div>
-												<div className="text-xs text-gray-700">{domain.fullName}</div>
-											</div>
+										<div className="flex items-center gap-2">
+											<span>{section.dot}</span>
+											<span className={`font-bold text-${section.color}-600 text-lg`}>{section.name}</span>
 										</div>
 										<span className="font-semibold">
 											Question {currentQuestionIndex + 1} / {questionSet.length}
@@ -219,12 +177,9 @@ export const AssessmentPage: React.FC = () => {
 										<h2 className="text-2xl font-bold mb-2">{currentQuestion.text}</h2>
 										<p className="text-gray-700">Select the option that best describes your organization's current state.</p>
 									</div>
-
-									{/* Answer Options */}
 									<div className="space-y-4">
 										{currentQuestionOrder.map((option: AssessmentQuestion['options'][0]) => {
 											const isSelected = currentResponse?.answer === option.value;
-
 											return (
 												<motion.button
 													key={option.value}
@@ -234,20 +189,19 @@ export const AssessmentPage: React.FC = () => {
 													className={[
 														'w-full text-left p-5 rounded-lg border-2 transition-all duration-200 will-change-transform',
 														isSelected
-															? `border-${domain.color}-600 bg-${domain.color}-500/10`
+															? `border-${section.color}-600 bg-${section.color}-500/10`
 															: 'border-gray-700 bg-gray-100 hover:border-gray-800 hover:bg-gray-300',
 													].join(' ')}>
 													<div className="flex items-center gap-4">
 														<div
 															className={[
-																`flex items-center justify-center w-8 h-8 rounded-full border-2`,
-																isSelected ? `border-4 border-${domain.color}-500 bg-${domain.color}-500` : 'border-gray-500',
+																'flex items-center justify-center w-8 h-8 rounded-full border-2',
+																isSelected ? `border-4 border-${section.color}-500 bg-${section.color}-500` : 'border-gray-500',
 															].join(' ')}>
 															{isSelected ? <Icon iconName="CheckCircleFill" className="text-white w-7 h-7" /> : ''}
 														</div>
 														<div className="flex-1">
 															<div className="leading-relaxed font-semibold">{option.text}</div>
-															{/* <div className="text-xs text-gray-700 mt-2">Maturity Score: {option.score}/4</div> */}
 														</div>
 													</div>
 												</motion.button>
@@ -263,7 +217,7 @@ export const AssessmentPage: React.FC = () => {
 				<div className="px-4 sm:px-6 lg:px-8">
 					<div className="max-w-6xl mx-auto">
 						<p className="text-center text-sm text-gray-600">
-							Tip: You can use the number keys (1-4) to select an answer and the arrow keys to navigate between questions.
+							Tip: You can use the number keys (1-3) to select an answer and the arrow keys to navigate between questions.
 						</p>
 					</div>
 				</div>
@@ -278,7 +232,6 @@ export const AssessmentPage: React.FC = () => {
 						<Button variant={'outline-red'} onClick={handleExit}>
 							Exit Assessment
 						</Button>
-
 						<Button onClick={handleNext} disabled={!canProceed}>
 							{isLastQuestion ? (
 								<>

@@ -30,17 +30,16 @@ export interface AssessmentSubmission {
     questionId: string;
     answer: string;
     score: number;
-    domain: string;
+    section: string;
   }>;
-  domainScores: Array<{
-    domain: string;
+  sectionScores: Array<{
+    section: string;
     score: number;
     maxScore: number;
-    percentage: number;
+    questionCount: number;
   }>;
-  overallScore: number;
-  overallPercentage: number;
-  assessmentType: 'quick' | 'full';
+  totalScore: number;
+  riskPosture: string;
 }
 
 export class ApiClient {
@@ -58,7 +57,7 @@ export class ApiClient {
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     const url = `${this.config.baseUrl}${endpoint}`;
-    
+
     const defaultHeaders: HeadersInit = {
       'Content-Type': 'application/json',
     };
@@ -82,7 +81,7 @@ export class ApiClient {
     try {
       console.log('Making API request to:', url);
       console.log('Request options:', requestOptions);
-      
+
       const response = await fetch(url, {
         ...requestOptions,
         signal: controller.signal,
@@ -119,7 +118,7 @@ export class ApiClient {
 
         return {
           status: 0,
-          error: error.message.includes('fetch') 
+          error: error.message.includes('fetch')
             ? 'Network error - please check your connection'
             : error.message,
         };
@@ -231,11 +230,11 @@ export class ApiClient {
     };
   }>> {
     const params = new URLSearchParams();
-    
+
     if (options.industry) params.set('industry', options.industry);
     if (options.region) params.set('region', options.region);
     if (options.companySize) params.set('companySize', options.companySize);
-    
+
     const queryString = params.toString();
     const endpoint = queryString ? `/api/benchmarks?${queryString}` : '/api/benchmarks';
 
@@ -282,7 +281,7 @@ export const apiClient = new ApiClient(getApiConfig());
  */
 export const ApiErrorType = {
   NETWORK_ERROR: 'NETWORK_ERROR',
-  TIMEOUT: 'TIMEOUT', 
+  TIMEOUT: 'TIMEOUT',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   SERVER_ERROR: 'SERVER_ERROR',
   NOT_FOUND: 'NOT_FOUND',
@@ -297,8 +296,8 @@ export type ApiErrorType = typeof ApiErrorType[keyof typeof ApiErrorType];
  */
 export function categorizeApiError(response: ApiResponse<unknown>): ApiErrorType {
   if (response.status === 0) {
-    return response.error?.includes('timeout') 
-      ? ApiErrorType.TIMEOUT 
+    return response.error?.includes('timeout')
+      ? ApiErrorType.TIMEOUT
       : ApiErrorType.NETWORK_ERROR;
   }
 

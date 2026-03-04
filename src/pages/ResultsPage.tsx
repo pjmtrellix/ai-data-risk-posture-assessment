@@ -1,27 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import { Layout } from '../components/layout';
 import { Card, Button, Icon } from '../components/ui';
-import { AdvancedAnalytics } from '../components/AdvancedAnalytics';
 import { useAssessmentStore } from '../hooks/useAssessmentStore';
-import { domainInfo } from '../config/assessmentData';
+import { sectionLabels } from '../config/assessmentData';
 import { sanitizeUserInfo } from '../utils/sanitization';
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Tooltip } from 'recharts';
 
 export const ResultsPage: React.FC = () => {
 	const navigate = useNavigate();
-	const [showAdvancedAnalytics, setShowAdvancedAnalytics] = useState(false);
 
 	const {
 		results,
 		currentResultIndex,
 		userInfo,
-		benchmarkData,
-		recommendations,
-		trendAnalysis,
-		historicalData,
-		industryInsights,
 		resetAssessment,
 		isSubmitting,
 		submitError,
@@ -30,28 +23,20 @@ export const ResultsPage: React.FC = () => {
 		clearSubmissionError,
 		goToNextResult,
 		goToPreviousResult,
-		getResultCount,
+		getCurrentResult,
 	} = useAssessmentStore();
 
-	const result = results[currentResultIndex] || null;
+	const result = getCurrentResult();
+	const sanitizedUserInfo = result ? sanitizeUserInfo(result.userInfo) : userInfo ? sanitizeUserInfo(userInfo) : null;
+	const hasMultipleResults = results.length > 1;
 
-	// SECURITY FIX: Sanitize user info to prevent XSS attacks
-	const sanitizedUserInfo = userInfo ? sanitizeUserInfo(userInfo) : null;
-
-	// Redirect if no results available and load historical data
 	useEffect(() => {
-		if (!result || !userInfo) {
+		if (results.length === 0) {
 			navigate('/');
-			return;
 		}
+	}, [results, navigate]);
 
-		// Show advanced analytics for full assessments by default
-		if (result.assessmentType === 'full') {
-			setShowAdvancedAnalytics(true);
-		}
-	}, [result, userInfo, navigate]);
-
-	if (!result || !userInfo) {
+	if (!result) {
 		return (
 			<Layout title="Assessment Results" showNavigation={true} showFooter={true}>
 				<div className="flex-1 flex items-center justify-center">
@@ -64,20 +49,9 @@ export const ResultsPage: React.FC = () => {
 		);
 	}
 
-	// Prepare data for radar chart
-	const radarData = result.domainScores.map(score => ({
-		domain: domainInfo[score.domain].name,
-		fullName: domainInfo[score.domain].fullName,
-		score: score.percentage,
-		maxScore: 100,
-		color: domainInfo[score.domain].color,
-		fill: domainInfo[score.domain].color,
-		stroke: domainInfo[score.domain].color,
-	}));
-
 	const handleStartNew = () => {
 		resetAssessment();
-		navigate('/');
+		navigate('/register');
 	};
 
 	const handleRetrySubmission = async () => {
@@ -91,42 +65,45 @@ export const ResultsPage: React.FC = () => {
 		const url = URL.createObjectURL(dataBlob);
 		const link = document.createElement('a');
 		link.href = url;
-		link.download = `cti-assessment-results-${new Date().toISOString().split('T')[0]}.json`;
+		link.download = `ai-risk-assessment-${new Date().toISOString().split('T')[0]}.json`;
 		link.click();
 		URL.revokeObjectURL(url);
 	};
 
-	const getMaturityLevel = (percentage: number) => {
-		if (percentage >= 85)
-			return {
-				level: 'Optimized & Integrated',
-				color: 'green',
-				description: 'Excellent maturity',
-				icon: 'CheckSquareFill' as const,
-			};
-		if (percentage >= 65)
-			return {
-				level: 'Defined & Repeatable',
-				color: 'light-blue',
-				description: 'Good maturity',
-				icon: 'DashSquareFill' as const,
-			};
-		if (percentage >= 45)
-			return {
-				level: 'Emerging',
-				color: 'yellow',
-				description: 'Developing maturity',
-				icon: 'ExclamationSquareFill' as const,
-			};
-		return {
-			level: 'Ad hoc',
-			color: 'red',
-			description: 'Limited maturity',
-			icon: 'XSquareFill' as const,
-		};
+	const getRiskColor = (riskPosture: string) => {
+		switch (riskPosture) {
+			case 'High':
+				return 'red';
+			case 'Medium':
+				return 'yellow';
+			case 'Low':
+				return 'green';
+			default:
+				return 'gray';
+		}
 	};
 
-	const overallMaturity = getMaturityLevel(result.overallPercentage);
+	const getRiskIcon = (riskPosture: string) => {
+		switch (riskPosture) {
+			case 'High':
+				return 'XSquareFill' as const;
+			case 'Medium':
+				return 'ExclamationSquareFill' as const;
+			case 'Low':
+				return 'CheckSquareFill' as const;
+			default:
+				return 'DashSquareFill' as const;
+		}
+	};
+
+	const riskColor = getRiskColor(result.riskPosture);
+	const riskIcon = getRiskIcon(result.riskPosture);
+
+	const getSectionRisk = (percentage: number) => {
+		if (percentage >= 80) return { level: 'Exposed', color: 'red', icon: 'XSquareFill' as const, description: 'Significant gaps in this area', riskClass: 'risk-exposed' };
+		if (percentage >= 40) return { level: 'Moderate', color: 'yellow', icon: 'ExclamationSquareFill' as const, description: 'Some controls in place, gaps remain', riskClass: 'risk-inconsistent' };
+		return { level: 'Optimized', color: 'green', icon: 'CheckSquareFill' as const, description: 'Strong maturity in this area', riskClass: 'risk-optimized' };
+	};
 
 	return (
 		<Layout title="Assessment Results" showNavigation={true} showFooter={true}>
@@ -134,52 +111,40 @@ export const ResultsPage: React.FC = () => {
 				{/* Header Section */}
 				<section className="bg-gray-200 py-12 px-4 sm:px-6 lg:px-8">
 					<div className="max-w-6xl mx-auto flex justify-between items-center">
-                        <button
-                            onClick={goToPreviousResult}
-                            disabled={currentResultIndex === 0}
-                            className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors">
-                            <Icon iconName="ChevronLeft" className="h-8 w-8 text-blue-700" />
-                        </button>
-                        <div className="mx-auto flex-1">
-                            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-                                <div className="flex flex-col items-center justify-center mb-4 gap-4">
-                                    <h1 className="text-3xl md:text-5xl">Your Threat Intelligence Maturity<br className='hide md:inline'></br>Assessment Results</h1>
-                                    <div className="flex flex-col items-center gap-4">
-                                        <div className="flex gap-4 items-center rounded-full bg-white pe-4">
-                                            {result.assessmentType === 'quick' ? (
-                                                <div className="text-xl font-semibold flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
-                                                    <Icon iconName="Speedometer2" className="h-8 w-8" />
-                                                    <span>
-                                                        <i>Quick</i>
-                                                    </span>
-                                                </div>
-                                            ) : (
-                                                <div className="text-xl font-semibold flex items-center gap-2 px-4 py-2 rounded-full text-white bg-primary-600">
-                                                    <Icon iconName="Check2Circle" className="h-8 w-8" />
-                                                    <span>
-                                                        <i>Full</i>
-                                                    </span>
-                                                </div>
-                                            )}
-                                            <span className="text-xl font-semibold">Completed on {new Date(result.timestamp).toLocaleDateString()}</span>
-                                        </div>
-                                        {getResultCount() > 1 && (
-                                            <p className="text-gray-700 leading-tight">
-                                                Assessment {currentResultIndex + 1} of {getResultCount()}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-                                {/* Overall Score */}
-                            </motion.div>
-                        </div>
-                        <button
-                            onClick={goToNextResult}
-                            disabled={currentResultIndex === getResultCount() - 1}
-                            className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors">
-                            <Icon iconName="ChevronRight" className="h-8 w-8 text-blue-700" />
-                        </button>
-                    </div>
+						<button
+							onClick={goToPreviousResult}
+							disabled={currentResultIndex === 0}
+							className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors"
+							aria-label="Previous result">
+							<Icon iconName="ChevronLeft" className="h-8 w-8 text-blue-700" />
+						</button>
+						<div className="mx-auto flex-1">
+							<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
+								<div className="flex flex-col items-center justify-center mb-4 gap-4">
+									<h1 className="text-3xl md:text-5xl">
+										Your AI Data Risk Posture
+										<br className="hide md:inline"></br>
+										Assessment Results
+									</h1>
+									<div className="flex gap-4 items-center rounded-full bg-white px-4 py-2">
+										<span className="text-xl font-semibold">Completed on {new Date(result.timestamp).toLocaleDateString()}</span>
+									</div>
+									{hasMultipleResults && (
+										<p className="text-gray-700 leading-tight">
+											Assessment {currentResultIndex + 1} of {results.length}
+										</p>
+									)}
+								</div>
+							</motion.div>
+						</div>
+						<button
+							onClick={goToNextResult}
+							disabled={currentResultIndex === results.length - 1}
+							className="p-2 hover:bg-gray-300 disabled:opacity-25 disabled:cursor-not-allowed rounded-lg transition-colors"
+							aria-label="Next result">
+							<Icon iconName="ChevronRight" className="h-8 w-8 text-blue-700" />
+						</button>
+					</div>
 				</section>
 
 				{/* Submission Status */}
@@ -194,18 +159,14 @@ export const ResultsPage: React.FC = () => {
 									</div>
 								</Card>
 							)}
-
 							{isSubmitted && !submitError && (
 								<Card className="p-4 bg-green-100 border-green-600">
-									<div className="flex items-center justify-between">
-										<div className="flex items-center">
-											<Icon iconName="CheckCircle" className="h-5 w-5 text-green-700 mr-3" />
-											<span className="text-green-700">Assessment successfully submitted and saved!</span>
-										</div>
+									<div className="flex items-center">
+										<Icon iconName="CheckCircle" className="h-5 w-5 text-green-700 mr-3" />
+										<span className="text-green-700">Assessment successfully submitted and saved!</span>
 									</div>
 								</Card>
 							)}
-
 							{submitError && (
 								<Card className="p-4 bg-red-100 border-red-600">
 									<div className="flex items-center justify-between">
@@ -214,7 +175,6 @@ export const ResultsPage: React.FC = () => {
 											<div>
 												<div className="text-red-700 font-semibold">Submission Failed</div>
 												<div className="text-red-700 text-sm">{submitError}</div>
-												<div className="text-red-700 text-sm">Your results are saved locally and you can try again.</div>
 											</div>
 										</div>
 										<Button
@@ -235,105 +195,87 @@ export const ResultsPage: React.FC = () => {
 				<section className="py-24 px-4 sm:px-6 lg:px-8">
 					<div className="max-w-6xl mx-auto">
 						<div className="grid lg:grid-cols-2 gap-8">
-							{/* Radar Chart */}
+							{/* Risk Posture */}
 							<motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
 								<Card className="p-6 h-full flex flex-col gap-5">
-									<h2 className="text-xl font-bold m-0">Domain Maturity Overview</h2>
-                                    <div className="flex items-center px-6 py-3 bg-gray-100 border border-gray-500 rounded-lg">
-										<Icon iconName="GraphUpArrow" className={`w-10 h-10 mr-3 text-${overallMaturity.color}-700`} />
-										<div className="text-left">
-											<div className="text-sm text-gray-700 font-semibold">Overall Maturity</div>
-											<div className={`text-xl font-bold text-${overallMaturity.color}-700 flex items-center`}>
-												<Icon iconName={overallMaturity.icon} className="w-5 h-5 mr-2 inline" />
-												<span>
-													{result.overallPercentage}% {overallMaturity.level}
-												</span>
+									<h2 className="text-xl font-bold m-0">Risk Posture</h2>
+									<div className={`flex items-center px-6 py-4 bg-${riskColor}-50 border border-${riskColor}-500 rounded-lg`}>
+										<Icon iconName={riskIcon} className={`w-12 h-12 mr-4 text-${riskColor}-700`} />
+										<div>
+											<div className={`text-2xl font-bold text-${riskColor}-700`}>
+												{result.riskPosture} Risk - {result.riskPostureLabel}
+											</div>
+											<div className="text-sm text-gray-700 mt-1">
+												Risk Score: {result.totalScore} / {result.maxPossibleScore}
+												<span className="text-xs ml-1">(lower is better)</span>
 											</div>
 										</div>
 									</div>
-									<div className="grow w-full" id="polarChartContainer">
+									<div className="w-full flex justify-center" id="polarChartContainer" style={{ height: 350 }}>
 										<ResponsiveContainer width="100%" height="100%">
-											<RadarChart data={radarData} margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-												<PolarGrid stroke="#777" strokeWidth={1.5} gridType="polygon" />
-												<PolarAngleAxis dataKey="domain" tick={{ fontSize: 12, fill: '#888', fontWeight: 700 }} className="text-sm" />
-												<PolarRadiusAxis
-													angle={90}
-													domain={[0, 100]}
-													tick={{ fontSize: 11, fill: '#000', fontWeight: 600, transform: 'translate(4 5)' }}
-													tickCount={5}
-													stroke="#000"
-													opacity={1}
+											<RadarChart
+												data={result.sectionScores.map(score => ({
+													section: sectionLabels[score.section].name,
+													score: Math.round((score.score / score.maxScore) * 100),
+													fullMark: 100,
+												}))}>
+												<PolarGrid stroke="#d1d5db" />
+												<PolarAngleAxis dataKey="section" tick={{ fill: '#374151', fontSize: 14, fontWeight: 600 }} />
+												<PolarRadiusAxis angle={90} domain={[0, 100]} tick={{ fill: '#6b7280', fontSize: 11 }} tickCount={6} />
+												<Tooltip
+													formatter={(value: number) => [`${value}%`, 'Score']}
+													contentStyle={{ backgroundColor: '#fff', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: 13 }}
 												/>
-												<Radar
-													name="Maturity Score"
-													dataKey="score"
-													stroke="#666"
-													fill="#777"
-													fillOpacity={0.3}
-													strokeWidth={2.5}
-													dot={{ fill: '#333', strokeWidth: 2, r: 4 }}
-												/>
+												<Radar name="Score" dataKey="score" stroke="#2814ff" fill="#2814ff" fillOpacity={0.2} strokeWidth={2} />
 											</RadarChart>
 										</ResponsiveContainer>
 									</div>
-									<p className="text-gray-700 text-sm m-0">
-										This radar chart visualizes your organization's maturity across all five CTI domains. Higher values indicate greater capability maturity.
-									</p>
+									<p className="text-gray-700">{result.riskPostureDescription}</p>
 								</Card>
 							</motion.div>
 
-							{/* Domain Breakdown */}
+							{/* Section Breakdown */}
 							<motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.4 }}>
 								<Card className="p-6 h-full flex flex-col gap-5">
-									<h2 className="text-xl font-bold m-0">Detailed Domain Analysis</h2>
-										{result.domainScores.map(score => {
-											const domain = domainInfo[score.domain];
-											const maturity = getMaturityLevel(score.percentage);
-
-											return (
-												<div key={score.domain} className="border border-gray-500 rounded-lg p-3 bg-gray-100">
-													<div className="flex items-center justify-between mb-1">
-														<div className="flex items-center gap-3">
-															<span className={`text-xl icon-recolor-${domain.color}`}>{domain.icon}</span>
-															<div>
-																<div className={`font-bold text-${domain.color}-600 leading-none text-lg`}>{domain.name}</div>
-																<div className="text-[13px] font-semibold">{domain.fullName}</div>
-															</div>
-														</div>
-														<div className="text-right">
-															<div className="text-sm text-gray-700">
-																{score.score}/{score.maxScore}
-															</div>
+									<h2 className="text-xl font-bold m-0">Section Breakdown</h2>
+									{result.sectionScores.map(score => {
+										const section = sectionLabels[score.section];
+										const percentage = Math.round((score.score / score.maxScore) * 100);
+										const sectionRisk = getSectionRisk(percentage);
+										return (
+											<div key={score.section} className="border border-gray-500 rounded-lg p-3 bg-gray-100">
+												<div className="flex items-center justify-between mb-1">
+													<div className="flex items-center gap-3">
+														<span className={`icon-recolor-${section.color}`}>{section.dot}</span>
+														<div>
+															<div className={`font-bold text-${section.color}-700 text-lg leading-none`}>{section.name}</div>
+															<div className="text-[13px] font-semibold">{section.description}</div>
 														</div>
 													</div>
-
-													{/* Progress Bar */}
-													<div className="w-full bg-gray-300 rounded-full h-2">
-														<div
-															className={`bg-${domain.color}-500 h-2 rounded-full transition-all duration-500`}
-															style={{ width: `${score.percentage}%` }}
-														/>
-													</div>
-
-													<div className={`mt-2 flex items-center px-2 py-1 border rounded-md bg-white`}>
-														<Icon iconName={maturity.icon} className={`h-5 w-5 mr-2 text-${maturity.color}-700`} />
-														<div className={`text-md font-bold text-${maturity.color}-700`}>{score.percentage}%</div>
-														<span className={`text-md font-bold text-${maturity.color}-700`}> &nbsp;{maturity.level}&nbsp;</span>
-														<span className="text-[13px] text-gray-700">({maturity.description})</span>
-														<div className="flex shrink-0"></div>
+													<div className="text-sm text-gray-700">
+														{score.score}/{score.maxScore}
 													</div>
 												</div>
-											);
-										})}
+												<div className="w-full bg-gray-300 rounded-full h-2">
+												<div className={`risk-bar risk-bar-${section.color} ${sectionRisk.riskClass}`} style={{ width: `${percentage}%` }} />
+												</div>
+												<div className="mt-2 flex items-center px-2 py-1 border rounded-md bg-white">
+													<Icon iconName={sectionRisk.icon} className={`h-5 w-5 mr-2 text-${sectionRisk.color}-700`} />
+													<div className={`text-md font-bold text-${sectionRisk.color}-700`}>{percentage}%</div>
+													<span className={`text-md font-bold text-${sectionRisk.color}-700`}>&nbsp;{sectionRisk.level}&nbsp;</span>
+													<span className="text-[13px] text-gray-700">({sectionRisk.description})</span>
+												</div>
+											</div>
+										);
+									})}
 								</Card>
 							</motion.div>
 						</div>
 
-						{/* User Context */}
+						{/* Assessment Context */}
 						<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.6 }} className="mt-8">
 							<Card className="p-6">
-								<h2 className="text-xl font-bold  mb-4">Assessment Context</h2>
-
+								<h2 className="text-xl font-bold mb-4">Assessment Context</h2>
 								<div className="grid md:grid-cols-3 gap-6">
 									<div>
 										<h3 className="text-sm uppercase font-bold mb-2">Participant Information</h3>
@@ -349,7 +291,6 @@ export const ResultsPage: React.FC = () => {
 											</div>
 										</div>
 									</div>
-
 									<div>
 										<h3 className="text-sm uppercase font-bold mb-2">Organization Details</h3>
 										<div className="space-y-1 text-sm text-gray-700">
@@ -364,13 +305,9 @@ export const ResultsPage: React.FC = () => {
 											</div>
 										</div>
 									</div>
-
 									<div>
 										<h3 className="text-sm uppercase font-bold mb-2">Assessment Details</h3>
 										<div className="space-y-1 text-sm text-gray-700">
-											<div>
-												<span className="font-bold">Type:</span> {result.assessmentType === 'full' ? 'Full Assessment' : 'Quick Assessment'}
-											</div>
 											<div>
 												<span className="font-bold">Questions:</span> {result.responses.length}
 											</div>
@@ -388,85 +325,6 @@ export const ResultsPage: React.FC = () => {
 							</Card>
 						</motion.div>
 
-						{/* Advanced Analytics Section */}
-						{/* {benchmarkData && recommendations.length > 0 && ( */}
-						{benchmarkData && recommendations.length > 0 && (
-							<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.7 }} className="mt-8">
-								<Card className="p-6">
-									<div className="flex items-center justify-between mb-4">
-										<div className="flex items-center">
-											<Icon iconName="BarChartLine" className="h-6 w-6 text-primary-600 mr-3" />
-											<h2 className="text-xl font-bold">Advanced Analytics & Insights</h2>
-										</div>
-										<Button onClick={() => setShowAdvancedAnalytics(!showAdvancedAnalytics)} variant="secondary" className="flex items-center">
-											{showAdvancedAnalytics ? (
-												<>
-													<Icon iconName="ChevronUp" className="mr-2" />
-													Hide Details
-												</>
-											) : (
-												<>
-													<Icon iconName="ChevronDown" className="mr-2" />
-													View Details
-												</>
-											)}
-										</Button>
-									</div>
-
-									{!showAdvancedAnalytics && (
-										<div className="grid md:grid-cols-3 gap-6">
-											<div className="text-center">
-												<Icon iconName="GraphUpArrow" className="h-8 w-8 text-primary-600 mx-auto mb-2" />
-												<h4 className="font-medium  mb-1">Industry Ranking</h4>
-												<p className="text-primary-600 text-lg font-bold">{benchmarkData.industry.percentile}th percentile</p>
-												<p className="text-gray-700 text-sm">vs. {benchmarkData.industry.sampleSize.toLocaleString()} peers</p>
-											</div>
-											<div className="text-center">
-												<Icon iconName="CheckCircle" className="h-8 w-8 text-green-400 mx-auto mb-2" />
-												<h4 className="font-medium  mb-1">Recommendations</h4>
-												<p className="text-green-400 text-lg font-bold">{recommendations.filter(r => r.priority === 'high').length} High Priority</p>
-												<p className="text-gray-700 text-sm">{recommendations.length} total recommendations</p>
-											</div>
-											<div className="text-center">
-												{trendAnalysis ? (
-													<>
-														<div className="mx-auto mb-2">
-															{trendAnalysis.overallTrend === 'improving' && <Icon iconName="GraphUpArrow" className="h-8 w-8 text-green-400" />}
-															{trendAnalysis.overallTrend === 'declining' && <Icon iconName="GraphDownArrow" className="h-8 w-8 text-red-400" />}
-															{trendAnalysis.overallTrend === 'stable' && <Icon iconName="ArrowRight" className="h-8 w-8 text-gray-700" />}
-														</div>
-														<h4 className="font-medium  mb-1">Trend Analysis</h4>
-														<p className="text-blue-400 text-lg font-bold capitalize">{trendAnalysis.overallTrend}</p>
-														<p className="text-gray-700 text-sm">
-															{trendAnalysis.trendPercentage > 0 ? '+' : ''}
-															{trendAnalysis.trendPercentage.toFixed(1)}% change
-														</p>
-													</>
-												) : (
-													<>
-														<Icon iconName="ClipboardDataFill" className="h-8 w-8 text-blue-400 mx-auto mb-2" />
-														<h4 className="font-medium  mb-1">Assessment Data</h4>
-														<p className="text-blue-400 text-lg font-bold">{result.responses.length} Responses</p>
-														<p className="text-gray-700 text-sm">Comprehensive analysis available</p>
-													</>
-												)}
-											</div>
-										</div>
-									)}
-
-									{showAdvancedAnalytics && (
-										<AdvancedAnalytics
-											benchmarkData={benchmarkData}
-											recommendations={recommendations}
-											trendAnalysis={trendAnalysis || undefined}
-											historicalData={historicalData}
-											industryInsights={industryInsights}
-										/>
-									)}
-								</Card>
-							</motion.div>
-						)}
-
 						{/* Action Buttons */}
 						<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.8 }} className="mt-8 text-center">
 							<div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -474,16 +332,13 @@ export const ResultsPage: React.FC = () => {
 									<Icon iconName="Download" size={20} />
 									Download Results
 								</Button>
-
 								<Button onClick={handleStartNew} size="lg">
 									<Icon iconName="ArrowClockwise" size={20} />
 									Take New Assessment
 								</Button>
 							</div>
-
 							<p className="text-gray-700 text-sm mt-4 max-w-2xl mx-auto italic">
-								These results provide insight into your current CTI program maturity. Consider using this assessment regularly to track improvements and identify
-								areas for growth.
+								These results provide insight into your organization's AI data risk posture. Consider using this assessment regularly to track improvements.
 							</p>
 						</motion.div>
 					</div>
